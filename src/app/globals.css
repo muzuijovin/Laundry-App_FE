@@ -1,26 +1,158 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@plugin "daisyui" {
+  themes: false;
 }
 
+@plugin "daisyui/theme" {
+  name: "laundry";
+  default: true;
+  color-scheme: light;
+
+  /* palet utama Laundry Service System */
+  --color-primary: #2563eb;
+  --color-primary-content: #ffffff;
+  --color-secondary: #14b8a6;
+  --color-secondary-content: #042f2e; /* teks putih di atas teal tidak lolos WCAG AA */
+  --color-accent: #06b6d4;
+  --color-accent-content: #083344; /* tertiary, alasan sama dengan secondary */
+  --color-neutral: #64748b;
+  --color-neutral-content: #ffffff;
+
+  /* permukaan (nuansa biru muda seperti mockup) */
+  --color-base-100: #ffffff;
+  --color-base-200: #eff4ff;
+  --color-base-300: #dbe5f9;
+  --color-base-content: #0f172a;
+
+  /* status */
+  --color-info: #0e7490;
+  --color-info-content: #ffffff;
+  --color-success: #0f766e;
+  --color-success-content: #ffffff;
+  --color-warning: #f59e0b;
+  --color-warning-content: #0f172a;
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+
+  /* bentuk (mengikuti mockup: tombol & input sudut kecil, kartu lebih bulat) */
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* font dimuat lewat next/font di app/layout.tsx (--font-inter & --font-jakarta) */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-tertiary: #06b6d4;
+  --color-tertiary-content: #083344;
+
+  /* skala warna (shade 50–950) sesuai swatch di design system */
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb; /* primary */
+  --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
+  --color-primary-900: #1e3a8a;
+  --color-primary-950: #172554;
+
+  --color-secondary-50: #f0fdfa;
+  --color-secondary-100: #ccfbf1;
+  --color-secondary-200: #99f6e4;
+  --color-secondary-300: #5eead4;
+  --color-secondary-400: #2dd4bf;
+  --color-secondary-500: #14b8a6; /* secondary */
+  --color-secondary-600: #0d9488;
+  --color-secondary-700: #0f766e;
+  --color-secondary-800: #115e59;
+  --color-secondary-900: #134e4a;
+  --color-secondary-950: #042f2e;
+
+  --color-tertiary-50: #ecfeff;
+  --color-tertiary-100: #cffafe;
+  --color-tertiary-200: #a5f3fc;
+  --color-tertiary-300: #67e8f9;
+  --color-tertiary-400: #22d3ee;
+  --color-tertiary-500: #06b6d4; /* tertiary */
+  --color-tertiary-600: #0891b2;
+  --color-tertiary-700: #0e7490;
+  --color-tertiary-800: #155e75;
+  --color-tertiary-900: #164e63;
+  --color-tertiary-950: #083344;
+
+  /* catatan: menimpa palet neutral bawaan Tailwind supaya neutral-* = swatch Neutral */
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b; /* neutral */
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+  --color-neutral-950: #020617;
+
+  /* footer biru tua. Pasangan teks lolos WCAG AA di atas footer & footer-deep */
+  --color-footer: #1e3a8a; /* = primary-900 */
+  --color-footer-deep: #172554; /* = primary-950, bagian paling bawah */
+  --color-on-footer: #ffffff; /* judul & teks utama */
+  --color-on-footer-muted: #bfdbfe; /* teks isi & link (= primary-200) */
+  --color-on-footer-accent: #5eead4; /* hover link, aksen teal (= secondary-300) */
+  --color-footer-line: rgb(255 255 255 / 0.14); /* garis pemisah */
+
+  /* token semantik. Pasangan teks di bawah lolos kontras WCAG AA 4.5:1 di atas putih / surface */
+  --color-ink: #0f172a; /* teks utama / headline */
+  --color-ink-muted: #475569; /* teks body & label */
+  --color-accent-text: #1d4ed8; /* teks & badge biru di atas surface */
+  --color-accent-soft: #dbeafe; /* latar tombol "Secondary" / badge / highlight */
+  --color-page: #f7f9ff; /* latar halaman */
+  --color-surface-muted: #e8effd; /* panel / kartu */
+  --color-surface-sunken: #dbe5f9; /* chip, input search, track progress */
+  --color-line: #c3d0ea; /* border input & kartu */
+  --color-inverted: #1e293b; /* tombol "Inverted" */
+  --color-inverted-content: #ffffff;
+  --color-success-text: #115e59;
+  --color-success-soft: #ccfbf1;
+  --color-warning-text: #92400e;
+  --color-warning-soft: #fef3c7;
+  --color-danger-text: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-info-text: #155e75;
+  --color-info-soft: #cffafe;
+}
+
+html {
+  font-family: var(--font-sans);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-page);
+  color: var(--color-ink);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
+
+/* menu daisyUI: item aktif (aria-current) & yang sedang ditekan defaultnya pakai warna neutral
+   (abu slate) -> ganti ke biru lembut brand (kontras teks 6.1:1, lolos WCAG AA) */
+.menu {
+  --menu-active-bg: var(--color-accent-soft);
+  --menu-active-fg: var(--color-accent-text);
 }
