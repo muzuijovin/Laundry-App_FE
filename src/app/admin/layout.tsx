@@ -1,3 +1,21 @@
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+import AdminSidebar from '@/features/admin/components/sidebar';
+import { Geist } from 'next/font/google';
+
+const geistSans = Geist({
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
+});
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AdminSidebar>
+      <div className={`${geistSans.className} bg-white min-h-screen md:p-5`}>
+        {children}
+      </div>
+    </AdminSidebar>
+  );
 }
