@@ -1,3 +1,3 @@
 export default function AdminOutletsPage() {
-  return <div>AdminOutletsPage</div>;
+  return <div></div>;
 }
