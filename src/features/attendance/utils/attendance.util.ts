@@ -1,0 +1,49 @@
+import { isAxiosError } from "axios";
+import type { Attendance, AttendanceStatus } from "../types/attendance.types";
+
+// jam selalu ditampilkan dalam WIB, sama dengan acuan "hari ini" di BE
+const TIME_ZONE = "Asia/Jakarta";
+
+export function getAttendanceStatus(
+  attendance: Attendance | null | undefined,
+): AttendanceStatus {
+  if (!attendance) return "NOT_CLOCKED_IN";
+  return attendance.clockOutAt ? "DONE" : "WORKING";
+}
+
+export function formatTime(value: string | number, withSeconds = false) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: withSeconds ? "2-digit" : undefined,
+  }).format(new Date(value));
+}
+
+export function formatLongDate(value: number) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIME_ZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(value));
+}
+
+// durasi kerja, misal "7h 45m"; kalau belum clock-out dihitung sampai sekarang
+export function formatDuration(startAt: string, endAt: string | number) {
+  const totalMinutes = Math.max(
+    0,
+    Math.floor(
+      (new Date(endAt).getTime() - new Date(startAt).getTime()) / 60000,
+    ),
+  );
+  return `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m`;
+}
+
+// ambil pesan error dari BE ({ message }), fallback ke pesan umum
+export function getErrorMessage(error: unknown) {
+  if (isAxiosError<{ message?: string }>(error))
+    return error.response?.data?.message ?? error.message;
+  return "Something went wrong. Please try again.";
+}
