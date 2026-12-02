@@ -1,7 +1,7 @@
 import { EmployeeRegisterOutput } from '@/features/admin/validations/employeeSchema';
 import { axiosInstance } from '@/lib/axios-instance.lib';
 
-export default async function PostEmployee(data: EmployeeRegisterOutput) {
+export default async function PostNewEmployee(data: EmployeeRegisterOutput) {
   const formData = new FormData();
 
   formData.append('fullName', data.fullName);
