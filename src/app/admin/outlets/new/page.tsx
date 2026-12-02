@@ -1,3 +1,5 @@
+'use client';
+
 import { LuPhoneCall, LuStore } from 'react-icons/lu';
 import { RiTruckLine } from 'react-icons/ri';
 import { PiSealCheckBold } from 'react-icons/pi';
@@ -6,8 +8,61 @@ import { sortedCities } from '@/constants/cities';
 import { sortedProvinces } from '@/constants/provinces';
 import { capitalize } from '@/utils/capitalize';
 import { sortedDistricts } from '@/constants/districts';
+import LocationPicker from '@/components/shared/LocationPicker';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  CreateOutletInput,
+  CreateOutletOutput,
+  createOutletSchema,
+} from '@/features/outlet/validations/createOutletSchema';
+import usePostNewOutlet from '@/hooks/outlets/usePostNewOutlet';
+import { toast } from 'react-toastify';
+import { AxiosError } from 'axios';
+import ConfirmSubmitDialog from '@/features/outlet/components/ConfirmSubmitDialog';
 
 export default function NewOutlet() {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    trigger,
+    setValue,
+    control,
+    formState: { errors },
+  } = useForm<CreateOutletInput, unknown, CreateOutletOutput>({
+    resolver: zodResolver(createOutletSchema),
+    defaultValues: {
+      pricePerKg: 8000,
+      deliveryFeePerKm: 10000,
+      serviceRadiusKm: 1,
+      isActive: true,
+      province: '',
+      city: '',
+      district: '',
+    },
+  });
+  const radius = useWatch({ control, name: 'serviceRadiusKm' });
+  const latitude = useWatch({ control, name: 'latitude' });
+  const longitude = useWatch({ control, name: 'longitude' });
+  const district = watch('district');
+
+  const { mutate, isPending } = usePostNewOutlet();
+
+  const onSubmit = (data: CreateOutletOutput) => {
+    mutate(data, {
+      onSuccess: () => {
+        (toast.success('Outlet baru berhasil dibuat'), reset());
+      },
+      onError: (err) => {
+        const message =
+          err instanceof AxiosError ? err?.response?.data?.message : undefined;
+        toast.error(message ?? 'Outlet baru gagal dibuat');
+      },
+    });
+  };
+
   return (
     <>
       <div className="breadcrumbs text-sm">
@@ -25,8 +80,8 @@ export default function NewOutlet() {
         Isi informasi outlet, atur tarif layanan, dan area penjemputan yang
         dapat dijangkau driver.
       </p>
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        <div>
+      <div className="flex justify-center">
+        <form onSubmit={handleSubmit(onSubmit)} className="w-200">
           <div className="h-fit p-5 bg-white shadow-lg rounded-2xl">
             <div className="flex justify-between">
               <div className="flex gap-2 items-center">
@@ -46,22 +101,28 @@ export default function NewOutlet() {
               <label className="input border w-full">
                 <input
                   type="text"
+                  readOnly
                   className="grow"
-                  placeholder="Ketik nama outlet..."
+                  placeholder="Wishy Washy + Kecamatan"
+                  {...register('name')}
                 />
                 <PiSealCheckBold className="text-lg" />
               </label>
-              <p className="label text-red-600">error</p>
+              <label className="label">
+                Terisi otomatis oleh sistem dengan format nama "Wishy Washy +
+                Kecamatan"
+              </label>
             </fieldset>
             <fieldset className="fieldset">
               <legend className="fieldset-legend text-base">
-                Nomor Telepon Outlet<span className="text-red-600">*</span>
+                Nomor Telepon Outlet
               </legend>
               <label className="input border w-full">
                 <input
                   type="text"
                   className="grow"
                   placeholder="Ketik nomor telepon..."
+                  {...register('phone')}
                 />
                 <LuPhoneCall className="text-lg" />
               </label>
@@ -80,6 +141,17 @@ export default function NewOutlet() {
                 Wajib diisi
               </p>
             </div>
+            <LocationPicker
+              latitude={latitude as number | undefined}
+              longitude={longitude as number | undefined}
+              onChange={(lat, lng) => {
+                (setValue('latitude', lat, { shouldValidate: true }),
+                  setValue('longitude', lng, { shouldValidate: true }));
+              }}
+            />
+            <span className="label text-xs text-red-600">
+              {errors?.latitude?.message}
+            </span>
             <fieldset className="fieldset">
               <legend className="fieldset-legend text-base">
                 Alamat Lengkap Outlet<span className="text-red-600">*</span>
@@ -87,48 +159,76 @@ export default function NewOutlet() {
               <textarea
                 className="textarea h-24 w-full border"
                 placeholder="ketik alamat lengkap..."
+                {...register('addressLine')}
               ></textarea>
-              <p className="label text-red-600">error</p>
+              <p className="label text-red-600">
+                {errors?.addressLine?.message}
+              </p>
             </fieldset>
             <div className="grid grid-cols-2 gap-3">
               <fieldset className="fieldset">
                 <legend className="fieldset-legend text-base">
                   Provinsi<span className="text-red-600">*</span>
                 </legend>
-                <select defaultValue="Pilih provinsi" className="select border">
-                  <option disabled={true}>Pilih provinsi</option>
+                <select className="select border" {...register('province')}>
+                  <option value={''} disabled={true}>
+                    Pilih provinsi
+                  </option>
                   {sortedProvinces.map((p, i) => (
-                    <option key={i}>{capitalize(p)}</option>
+                    <option value={p} key={i}>
+                      {capitalize(p)}
+                    </option>
                   ))}
                 </select>
-                <span className="label text-red-600">error</span>
+                <span className="label text-red-600">
+                  {errors?.province?.message}
+                </span>
               </fieldset>
               <fieldset className="fieldset">
                 <legend className="fieldset-legend text-base">
                   Kota<span className="text-red-600">*</span>
                 </legend>
-                <select defaultValue="Pilih kota" className="select border">
-                  <option disabled={true}>Pilih kota</option>
+                <select className="select border" {...register('city')}>
+                  <option value={''} disabled={true}>
+                    Pilih kota
+                  </option>
                   {sortedCities.map((c, i) => (
-                    <option key={i}>{capitalize(c)}</option>
+                    <option value={c} key={i}>
+                      {capitalize(c)}
+                    </option>
                   ))}
                 </select>
-                <span className="label text-red-600">error</span>
+                <span className="label text-red-600">
+                  {errors?.city?.message}
+                </span>
               </fieldset>
               <fieldset className="fieldset">
                 <legend className="fieldset-legend text-base">
                   Kecamatan<span className="text-red-600">*</span>
                 </legend>
                 <select
-                  defaultValue="Pilih kecamatan"
                   className="select border"
+                  {...register('district', {
+                    onChange: (e) =>
+                      setValue(
+                        'name',
+                        `Wishy Washy ${capitalize(e.target.value)}`,
+                        { shouldValidate: true },
+                      ),
+                  })}
                 >
-                  <option disabled={true}>Pilih kecamatan</option>
+                  <option value={''} disabled={true}>
+                    Pilih kecamatan
+                  </option>
                   {sortedDistricts.map((d, i) => (
-                    <option key={i}>{capitalize(d)}</option>
+                    <option value={d} key={i}>
+                      {capitalize(d)}
+                    </option>
                   ))}
                 </select>
-                <span className="label text-red-600">error</span>
+                <span className="label text-red-600">
+                  {errors?.district?.message}
+                </span>
               </fieldset>
               <fieldset className="fieldset">
                 <legend className="fieldset-legend text-base">Kode Pos</legend>
@@ -136,8 +236,12 @@ export default function NewOutlet() {
                   type="text"
                   className="input border"
                   placeholder="Ketik kode pos"
+                  {...register('postalCode')}
                 />
                 <span className="label">Opsional</span>
+                <span className="label text-red-600">
+                  {errors?.postalCode?.message}
+                </span>
               </fieldset>
             </div>
           </div>
@@ -165,16 +269,22 @@ export default function NewOutlet() {
               <div className="mt-3 flex gap-4 w-full">
                 <input
                   type="range"
-                  min={0}
+                  min={1}
                   max="5"
-                  defaultValue="0"
                   className="range"
                   step="1"
+                  {...register('serviceRadiusKm')}
                 />
                 <h2>
-                  Radius: <span className="font-semibold">1 Kilometer</span>
+                  Radius:{' '}
+                  <span className="font-semibold">
+                    {String(radius)} Kilometer
+                  </span>
                 </h2>
               </div>
+              <span className="label text-xs">
+                Jarak layanan standar yang ditetapkan adalah 1 kilometer.
+              </span>
             </fieldset>
             <div className="mt-5 flex justify-between">
               <fieldset className="w-full max-w-xs">
@@ -206,9 +316,12 @@ export default function NewOutlet() {
                 </label>
               </fieldset>
             </div>
+            <ConfirmSubmitDialog
+              onValidate={() => trigger()}
+              isPending={isPending}
+            />
           </div>
-        </div>
-        <div className="bg-yellow-50"></div>
+        </form>
       </div>
     </>
   );
