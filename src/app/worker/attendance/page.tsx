@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import AttendanceView from "@/features/attendance/components/AttendanceView";
 import { ROLES } from "@/constants/roles";
 import withAuthGuard from "@/hoc/withAuthGuard";
@@ -11,6 +12,14 @@ function WorkerAttendancePage() {
         Attendance
       </h1>
       <AttendanceView />
+      <p className="mt-6 text-center">
+        <Link
+          href="/worker/attendance/history"
+          className="link link-primary text-sm font-semibold"
+        >
+          View attendance history
+        </Link>
+      </p>
     </main>
   );
 }
