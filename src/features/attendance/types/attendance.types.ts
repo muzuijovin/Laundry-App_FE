@@ -19,3 +19,29 @@ export type ApiResponse<T> = {
 
 // status absensi hari ini, dipakai untuk menentukan tombol & badge
 export type AttendanceStatus = "NOT_CLOCKED_IN" | "WORKING" | "DONE";
+
+// satu baris log absensi (GET /attendances/me), sudah include outlet
+export type AttendanceLog = Attendance & {
+  outlet: { id: string; name: string };
+};
+
+// meta pagination dari BE
+export type AttendanceLogMeta = {
+  page: number;
+  totalPage: number;
+  limit: number;
+  totalAttendances: number;
+};
+
+export type AttendanceLogResponse = ApiResponse<AttendanceLog[]> & {
+  meta: AttendanceLogMeta;
+};
+
+// query filter log, dikirim apa adanya ke BE (pagination & filter di server)
+export type AttendanceLogQuery = {
+  page: number;
+  limit: number;
+  startDate?: string;
+  endDate?: string;
+  order: "asc" | "desc";
+};

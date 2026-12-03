@@ -47,3 +47,14 @@ export function getErrorMessage(error: unknown) {
     return error.response?.data?.message ?? error.message;
   return "Something went wrong. Please try again.";
 }
+
+// tanggal pendek untuk tabel, misal "Wed, 3 Dec 2026"
+export function formatShortDate(value: string) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIME_ZONE,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(value));
+}
