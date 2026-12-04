@@ -94,7 +94,7 @@ export default function AdminSidebar({
                 data-tip="Karyawan"
               >
                 <RiGroupLine />
-                <a href="/admin/staffs" className="is-drawer-close:hidden">
+                <a href="/admin/employees" className="is-drawer-close:hidden">
                   Karyawan
                 </a>
               </button>
@@ -105,7 +105,9 @@ export default function AdminSidebar({
                 data-tip="Pengguna"
               >
                 <CgProfile />
-                <span className="is-drawer-close:hidden">Pengguna</span>
+                <a href="/admin/users" className="is-drawer-close:hidden">
+                  Pengguna
+                </a>
               </button>
             </li>
             <li>
