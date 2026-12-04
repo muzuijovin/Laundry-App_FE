@@ -1,3 +1,232 @@
+'use client';
+
+import { IoCloseCircleSharp, IoCheckmarkCircleSharp } from 'react-icons/io5';
+import { MdNavigateNext, MdNavigateBefore } from 'react-icons/md';
+import { VscDebugRestart } from 'react-icons/vsc';
+import { useState } from 'react';
+import { UserFilter } from '@/api/users/getUsers';
+import useGetUsers from '@/hooks/users/useGetUsers';
+import { capitalize } from '@/utils/capitalize';
+import { tanggal } from '@/utils/localDate';
+import { jam } from '@/utils/localTime';
+import { useGetOutlets } from '@/hooks/outlets/useGetOutlets';
+import {
+  roleOptions,
+  sortOptions,
+  stationOptions,
+} from '@/features/user/components/filterOptions';
+import AccountCards from '@/features/user/components/accountCards';
+
 export default function AdminUsersPage() {
-  return <div>AdminUsersPage</div>;
+  const [filter, setFilter] = useState<UserFilter>({ page: 1, limit: 10 });
+  const resetFilter: UserFilter = { page: 1, limit: 10 };
+  const { data: outlet = [] } = useGetOutlets();
+  const { data, isPending, isError } = useGetUsers(filter);
+
+  const users = data?.data ?? [];
+  const meta = data?.meta;
+
+  const changeSort = (value: string) => {
+    const [sortBy, order] = value.split(':');
+    setFilter((prev) => ({ ...prev, sortBy, order, page: 1 }));
+  };
+
+  const changeRole = (role?: string) => {
+    setFilter((prev) => ({
+      ...prev,
+      role,
+      station: undefined,
+      outletId: role === 'CUSTOMER' ? undefined : prev.outletId,
+      page: 1,
+    }));
+  };
+
+  const changeStation = (station?: string) => {
+    setFilter((prev) => ({
+      ...prev,
+      role: 'WORKER',
+      station: station || undefined,
+      page: 1,
+    }));
+  };
+
+  const changeOutlet = (outletId?: string) => {
+    setFilter((prev) => ({
+      ...prev,
+      outletId: outletId || undefined,
+      role: prev.role === 'CUSTOMER' ? undefined : prev.role,
+      page: 1,
+    }));
+  };
+
+  const nextPage = () => {
+    setFilter((prev) => ({
+      ...prev,
+      page: prev.page + 1,
+    }));
+  };
+
+  const previousPage = () => {
+    setFilter((prev) => ({
+      ...prev,
+      page: prev.page - 1,
+    }));
+  };
+
+  const reset = () => setFilter(resetFilter);
+
+  return (
+    <>
+      <div className="breadcrumbs text-sm">
+        <ul>
+          <li>
+            <a href="/admin/outlets">Direktori Pengguna</a>
+          </li>
+        </ul>
+      </div>
+      <h1 className="lg:text-[28px] font-bold">Daftar Pengguna</h1>
+      <p>
+        Kelola akun staf outlet, pekerja operasional, driver, dan pelanggan
+        secara terpusat dalam satu konsol.
+      </p>
+      <div className="mt-5 flex justify-between">
+        <AccountCards />
+      </div>
+      <div className="mt-5 w-full h-fit p-3 bg-white border rounded-t-xl">
+        <div className="flex items-center gap-3">
+          {roleOptions.map((r) => (
+            <button
+              value={r.value}
+              key={r.label}
+              onClick={() => changeRole(r.value)}
+              className={`btn rounded-md ${filter.role === r.value ? 'btn-info' : 'btn-outline'}`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex justify-between w-full h-fit p-3 bg-accent-soft">
+        <div className="flex gap-3">
+          <select
+            className="select w-60"
+            disabled={filter.role === 'CUSTOMER' || filter.role === undefined}
+            value={filter.outletId ?? ''}
+            onChange={(e) => changeOutlet(e.target.value)}
+          >
+            <option value="">Semua outlet</option>
+            {outlet.map((o: { id: string; name: string }) => (
+              <option value={o.id} key={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+          <select
+            className="select w-60"
+            disabled={filter.role !== 'WORKER'}
+            value={filter.station ?? ''}
+            onChange={(e) => changeStation(e.target.value)}
+          >
+            {stationOptions.map((s) => (
+              <option key={s.label} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+          <select
+            className="select w-60"
+            value={`${filter.sortBy ?? 'createdAt'}:${filter.order ?? 'desc'}`}
+            onChange={(e) => changeSort(e.target.value)}
+          >
+            {sortOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button onClick={() => reset()} className="btn btn-error">
+          Reset
+          <VscDebugRestart />
+        </button>
+      </div>
+      <div className="overflow-x-auto rounded-b-xl border bg-base-100">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama & Email</th>
+              <th>Nomor Telepon</th>
+              <th>Role</th>
+              <th>Station</th>
+              <th>Outlet</th>
+              <th>Terdaftar</th>
+              <th>Terverifikasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users?.map((u, i) => (
+              <tr key={i}>
+                <th>{i + 1}</th>
+                <td>
+                  <div className="flex gap-2">
+                    <div className="avatar">
+                      <div className="w-10 rounded-full">
+                        <img
+                          alt="Foto Profil"
+                          src={u.avatarUrl ?? '/profile.svg'}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <p className="font-semibold">{u.fullName}</p>
+                      <p className="label">{u.email}</p>
+                    </div>
+                  </div>
+                </td>
+                <td>{u.phone ?? '-'}</td>
+                <td className="font-semibold">{capitalize(u.role)}</td>
+                <td>
+                  {u.employee?.station ? capitalize(u.employee.station) : '-'}
+                </td>
+                <td>{u.employee?.outlet?.name ?? '-'}</td>
+                <td>
+                  <p>{tanggal.format(new Date(u.createdAt))}</p>
+                  <p className="label">
+                    {jam.format(new Date(u.createdAt))} WIB
+                  </p>
+                </td>
+                <td className="text-2xl">
+                  {u.emailVerifiedAt ? (
+                    <IoCheckmarkCircleSharp className="text-green-500" />
+                  ) : (
+                    <IoCloseCircleSharp className="text-red-500" />
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-2 flex justify-end">
+        <div className="flex gap-3 items-center">
+          <button
+            onClick={() => previousPage()}
+            disabled={filter.page === 1}
+            className="btn btn-warning btn-sm btn-circle text-2xl"
+          >
+            <MdNavigateBefore />
+          </button>
+          <p>{`Halaman ${filter.page} / ${meta?.totalPages}`}</p>
+          <button
+            onClick={() => nextPage()}
+            disabled={filter.page === meta?.totalPages}
+            className="btn btn-warning btn-sm btn-circle text-2xl"
+          >
+            <MdNavigateNext />
+          </button>
+        </div>
+      </div>
+    </>
+  );
 }
