@@ -8,7 +8,7 @@ import { UserFilter } from '@/api/users/getUsers';
 import useGetUsers from '@/hooks/users/useGetUsers';
 import { capitalize } from '@/utils/capitalize';
 import { tanggal } from '@/utils/localDate';
-import { jam } from '@/utils/localTime';
+import { Asia } from '@/utils/localTime';
 import { useGetOutlets } from '@/hooks/outlets/useGetOutlets';
 import {
   roleOptions,
@@ -16,6 +16,8 @@ import {
   stationOptions,
 } from '@/features/user/components/filterOptions';
 import AccountCards from '@/features/user/components/accountCards';
+import Link from 'next/link';
+import DeleteUserDialog from '@/features/user/components/deleteUserDialog';
 
 export default function AdminUsersPage() {
   const [filter, setFilter] = useState<UserFilter>({ page: 1, limit: 10 });
@@ -36,7 +38,7 @@ export default function AdminUsersPage() {
       ...prev,
       role,
       station: undefined,
-      outletId: role === 'CUSTOMER' ? undefined : prev.outletId,
+      outletId: role && role !== 'CUSTOMER' ? prev.outletId : undefined,
       page: 1,
     }));
   };
@@ -80,7 +82,7 @@ export default function AdminUsersPage() {
       <div className="breadcrumbs text-sm">
         <ul>
           <li>
-            <a href="/admin/outlets">Direktori Pengguna</a>
+            <span>Direktori Pengguna</span>
           </li>
         </ul>
       </div>
@@ -162,11 +164,19 @@ export default function AdminUsersPage() {
               <th>Outlet</th>
               <th>Terdaftar</th>
               <th>Terverifikasi</th>
+              <th>Tindakan</th>
             </tr>
           </thead>
           <tbody>
+            {!isPending && users.length === 0 && (
+              <tr>
+                <td colSpan={9} className="font-semibold text-center">
+                  Tidak ada data
+                </td>
+              </tr>
+            )}
             {users?.map((u, i) => (
-              <tr key={i}>
+              <tr key={u.id}>
                 <th>{i + 1}</th>
                 <td>
                   <div className="flex gap-2">
@@ -193,7 +203,7 @@ export default function AdminUsersPage() {
                 <td>
                   <p>{tanggal.format(new Date(u.createdAt))}</p>
                   <p className="label">
-                    {jam.format(new Date(u.createdAt))} WIB
+                    {Asia.format(new Date(u.createdAt))} WIB
                   </p>
                 </td>
                 <td className="text-2xl">
@@ -201,6 +211,23 @@ export default function AdminUsersPage() {
                     <IoCheckmarkCircleSharp className="text-green-500" />
                   ) : (
                     <IoCloseCircleSharp className="text-red-500" />
+                  )}
+                </td>
+                <td>
+                  {u.role !== 'SUPER_ADMIN' && (
+                    <div className="flex justify-center items-center gap-2 text-xs">
+                      <Link
+                        className="bg-green-500 text-white px-2 py-1 rounded-sm glass"
+                        href={
+                          u.role === 'CUSTOMER'
+                            ? `/admin/users/${u.id}/edit`
+                            : `/admin/employees/${u.employee?.id}/edit`
+                        }
+                      >
+                        Edit
+                      </Link>
+                      <DeleteUserDialog userId={u.id} fullName={u.fullName} />
+                    </div>
                   )}
                 </td>
               </tr>
@@ -217,10 +244,10 @@ export default function AdminUsersPage() {
           >
             <MdNavigateBefore />
           </button>
-          <p>{`Halaman ${filter.page} / ${meta?.totalPages}`}</p>
+          <p>{`Halaman ${filter.page} / ${meta?.totalPages || 1} `}</p>
           <button
             onClick={() => nextPage()}
-            disabled={filter.page === meta?.totalPages}
+            disabled={filter.page >= (meta?.totalPages ?? 1)}
             className="btn btn-warning btn-sm btn-circle text-2xl"
           >
             <MdNavigateNext />

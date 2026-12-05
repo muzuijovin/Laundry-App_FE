@@ -6,7 +6,7 @@ const emptyToUndefined = (v: unknown) =>
 const maxFileSize = 1024 * 1024 * 5;
 const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
-export const employeeRegisterSchema = z
+export const employeeUpdateSchema = z
   .object({
     fullName: z
       .string('Nama lengkap wajib diisi')
@@ -23,6 +23,7 @@ export const employeeRegisterSchema = z
           .email('Format email tidak valid')
           .max(255, 'Email maksimal 255 karakter'),
       ),
+
     phone: z.preprocess(
       emptyToUndefined,
       z
@@ -81,5 +82,5 @@ export const employeeRegisterSchema = z
     path: ['station'],
   });
 
-export type EmployeeRegisterInput = z.input<typeof employeeRegisterSchema>;
-export type EmployeeRegisterOutput = z.output<typeof employeeRegisterSchema>;
+export type EmployeeUpdateInput = z.input<typeof employeeUpdateSchema>;
+export type EmployeeUpdateOutput = z.output<typeof employeeUpdateSchema>;

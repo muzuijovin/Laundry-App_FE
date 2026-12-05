@@ -20,12 +20,13 @@ export type User = {
   createdAt: string;
   emailVerifiedAt: string | null;
   employee: {
+    id: string;
     station: string | null;
     outlet: {
       id: string;
       name: string;
     } | null;
-  };
+  } | null;
 };
 
 export type UserResponse = {
