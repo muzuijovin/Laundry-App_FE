@@ -1,4 +1,4 @@
-import { EmployeeRegisterOutput } from '@/features/admin/validations/employeeSchema';
+import { EmployeeRegisterOutput } from '@/features/admin/validations/employeeRegisterSchema';
 import { axiosInstance } from '@/lib/axios-instance.lib';
 
 export default async function PostNewEmployee(data: EmployeeRegisterOutput) {

@@ -9,16 +9,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import useGetOutletShifts from '@/hooks/shifts/useGetOutletShifts';
 import { employeeRoles } from '@/constants/employeeRoles';
-import { jam } from '@/utils/localTime';
+import { UTC } from '@/utils/localTime';
 import {
   EmployeeRegisterInput,
   EmployeeRegisterOutput,
   employeeRegisterSchema,
-} from '@/features/admin/validations/employeeSchema';
+} from '@/features/admin/validations/employeeRegisterSchema';
 import usePostEmployee from '@/hooks/employees/usePostEmployee';
 import { AxiosError } from 'axios';
 
-export default function StaffRegister() {
+export default function EmployeeRegister() {
   const stations = process.env.NEXT_PUBLIC_STATIONS?.split(',') ?? [];
 
   const {
@@ -59,7 +59,7 @@ export default function StaffRegister() {
       <div className="breadcrumbs text-sm">
         <ul>
           <li>
-            <a href="/admin/staffs">Staf</a>
+            <a href="/admin/users">Staf</a>
           </li>
           <li>
             <span>Daftarkan Staf Baru</span>
@@ -176,7 +176,9 @@ export default function StaffRegister() {
               </div>
             ))}
           </div>
-          <label className="label text-red-600 text-xs">{errors?.role?.message}</label>
+          <label className="label text-red-600 text-xs">
+            {errors?.role?.message}
+          </label>
           <div className="grid grid-cols-2">
             <fieldset className="fieldset">
               <legend className="fieldset-legend text-base">
@@ -202,9 +204,7 @@ export default function StaffRegister() {
               </label>
             </fieldset>
             <fieldset className="fieldset">
-              <legend className="fieldset-legend text-base">
-                Station
-              </legend>
+              <legend className="fieldset-legend text-base">Station</legend>
               <select
                 disabled={role !== 'WORKER'}
                 className="select border"
@@ -238,7 +238,7 @@ export default function StaffRegister() {
                 </option>
                 {shift.map((s: any) => (
                   <option value={s.id} key={s.id}>
-                    {`${s.name} • ${jam.format(new Date(s.startTime))} - ${jam.format(new Date(s.endTime))}`}
+                    {`${s.name} • ${UTC.format(new Date(s.startTime))} - ${UTC.format(new Date(s.endTime))}`}
                   </option>
                 ))}
               </select>
