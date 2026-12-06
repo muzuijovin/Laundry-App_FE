@@ -7,7 +7,7 @@ import { axiosInstance } from "@/lib/axios-instance.lib";
 // log absensi milik user yang login; filter & pagination diproses di BE
 export default async function GetAttendanceLogs(query: AttendanceLogQuery) {
   const res = await axiosInstance.get<AttendanceLogResponse>(
-    "/api/v1/attendances/me",
+    "/attendances/me",
     {
       // tanggal kosong tidak ikut dikirim
       params: {
