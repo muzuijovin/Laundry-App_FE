@@ -58,3 +58,20 @@ export function formatShortDate(value: string) {
     year: "numeric",
   }).format(new Date(value));
 }
+
+// tanggal WIB format YYYY-MM-DD (sama dengan format filter BE), mundur `daysAgo` hari
+export function getWibDateKey(daysAgo = 0) {
+  const date = new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date);
+}
+
+// inisial untuk avatar, misal "Budi Pratama" -> "BP"
+export function getInitials(fullName: string) {
+  const words = fullName.trim().split(/\s+/).slice(0, 2);
+  return words.map((word) => word[0]?.toUpperCase() ?? "").join("");
+}
+
+// "WASHING" -> "Washing"
+export function toTitleCase(value: string) {
+  return value.charAt(0) + value.slice(1).toLowerCase();
+}

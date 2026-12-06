@@ -45,3 +45,25 @@ export type AttendanceLogQuery = {
   endDate?: string;
   order: "asc" | "desc";
 };
+
+export type AttendanceRole = "DRIVER" | "WORKER";
+
+// satu baris laporan admin (GET /attendances), include data karyawan & outlet
+export type AttendanceReportItem = AttendanceLog & {
+  employee: {
+    id: string;
+    station: string | null;
+    user: { id: string; fullName: string; email: string; role: AttendanceRole };
+  };
+};
+
+export type AttendanceReportResponse = ApiResponse<AttendanceReportItem[]> & {
+  meta: AttendanceLogMeta;
+};
+
+// filter laporan; outletId hanya dipakai SUPER_ADMIN (outlet admin dipaksa ke outlet nya di BE)
+export type AttendanceReportQuery = AttendanceLogQuery & {
+  search?: string;
+  role?: AttendanceRole;
+  outletId?: string;
+};
