@@ -71,36 +71,6 @@ export const createOutletSchema = z.object({
       .min(-180, 'Longitude minimal -180')
       .max(180, 'Longitude maksimal 180'),
   ),
-
-  serviceRadiusKm: z.preprocess(
-    emptyToUndefined,
-    z.coerce
-      .number('Radius layanan harus berupa angka')
-      .positive('Radius layanan harus lebih dari 0')
-      .max(5, 'Radius layanan maksimal 5 km')
-      .optional(),
-  ),
-
-  pricePerKg: z.preprocess(
-    emptyToUndefined,
-    z.coerce
-      .number('Harga per kg harus berupa angka')
-      .int('Harga per kg harus bilangan bulat')
-      .min(0, 'Harga per kg tidak boleh negatif')
-      .max(2147483647, 'Harga per kg terlalu besar'),
-  ),
-
-  deliveryFeePerKm: z.preprocess(
-    emptyToUndefined,
-    z.coerce
-      .number('Biaya antar per km harus berupa angka')
-      .int('Biaya antar per km harus bilangan bulat')
-      .min(0, 'Biaya antar per km tidak boleh negatif')
-      .max(2147483647, 'Biaya antar per km terlalu besar')
-      .optional(),
-  ),
-
-  isActive: z.boolean('isActive harus berupa boolean').optional(),
 });
 
 export type CreateOutletInput = z.input<typeof createOutletSchema>;

@@ -34,16 +34,12 @@ export default function NewOutlet() {
   } = useForm<CreateOutletInput, unknown, CreateOutletOutput>({
     resolver: zodResolver(createOutletSchema),
     defaultValues: {
-      pricePerKg: 8000,
-      deliveryFeePerKm: 10000,
-      serviceRadiusKm: 1,
-      isActive: true,
       province: '',
       city: '',
       district: '',
     },
   });
-  const radius = useWatch({ control, name: 'serviceRadiusKm' });
+
   const latitude = useWatch({ control, name: 'latitude' });
   const longitude = useWatch({ control, name: 'longitude' });
   const district = watch('district');
@@ -101,7 +97,7 @@ export default function NewOutlet() {
               <label className="input border w-full">
                 <input
                   type="text"
-                  readOnly
+                  disabled
                   className="grow"
                   placeholder="Wishy Washy + Kecamatan"
                   {...register('name')}
@@ -242,78 +238,6 @@ export default function NewOutlet() {
                 <span className="label text-red-600">
                   {errors?.postalCode?.message}
                 </span>
-              </fieldset>
-            </div>
-          </div>
-          <div className="mt-5 h-fit p-5 bg-white shadow-lg rounded-2xl">
-            <div className="flex justify-between">
-              <div className="flex gap-2 items-center">
-                <RiTruckLine />
-                <span className="font-semibold">
-                  Tarif Operasional & Parameter Layanan
-                </span>
-              </div>
-              <p className="py-1 px-2 bg-red-600 text-white text-xs rounded-full glass">
-                Wajib diisi
-              </p>
-            </div>
-            <fieldset>
-              <legend className="fieldset-legend">
-                Radius Layanan Operasional
-                <span className="text-red-600">*</span>
-              </legend>
-              <p className="text-sm">
-                Batas jangkauan layanan antar-jemput laundry ditetapkan maksimal
-                5 kilometer dari outlet.
-              </p>
-              <div className="mt-3 flex gap-4 w-full">
-                <input
-                  type="range"
-                  min={1}
-                  max="5"
-                  className="range"
-                  step="1"
-                  {...register('serviceRadiusKm')}
-                />
-                <h2>
-                  Radius:{' '}
-                  <span className="font-semibold">
-                    {String(radius)} Kilometer
-                  </span>
-                </h2>
-              </div>
-              <span className="label text-xs">
-                Jarak layanan standar yang ditetapkan adalah 1 kilometer.
-              </span>
-            </fieldset>
-            <div className="mt-5 flex justify-between">
-              <fieldset className="w-full max-w-xs">
-                <legend className="fieldset-legend">Tarif Dasar Kiloan</legend>
-                <div className="grid grid-cols-[20%_50%]">
-                  <h4 className="flex items-center justify-center h-10 bg-base-300 font-semibold rounded-l-lg">
-                    Rp
-                  </h4>
-                  <h4 className="flex items-center justify-center bg-white rounded-r-lg border">
-                    8.000 / Kg
-                  </h4>
-                </div>
-                <label className="label text-xs">
-                  Tarif dasar cuci regular (cuci, setrika, bungkus){' '}
-                </label>
-              </fieldset>
-              <fieldset className="w-full max-w-xs">
-                <legend className="fieldset-legend">Ongkos Kirim Armada</legend>
-                <div className="grid grid-cols-[20%_50%]">
-                  <h4 className="flex items-center justify-center h-10 bg-base-300 font-semibold rounded-l-lg">
-                    Rp
-                  </h4>
-                  <h4 className="flex items-center justify-center bg-white rounded-r-lg border">
-                    10.000 / Km
-                  </h4>
-                </div>
-                <label className="label text-xs">
-                  Dihitung otomatis via radius GPS rute antar
-                </label>
               </fieldset>
             </div>
             <ConfirmSubmitDialog
