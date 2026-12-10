@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans, Geist } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { siteConfig } from '@/config/site.config';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import QueryProvider from '@/providers/queryProviders';
-
-const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 // body & label
 const inter = Inter({
@@ -49,7 +47,6 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         inter.variable,
         jakarta.variable,
         'font-sans',
-        geist.variable,
       )}
     >
       <body className="min-h-full flex flex-col">

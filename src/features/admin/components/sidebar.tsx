@@ -1,4 +1,3 @@
-import { Geist } from 'next/font/google';
 import { LuLayoutDashboard, LuStore } from 'react-icons/lu';
 import { RiOrderPlayFill, RiGroupLine } from 'react-icons/ri';
 import { IoGitPullRequestOutline } from 'react-icons/io5';
@@ -7,18 +6,13 @@ import { CgProfile } from 'react-icons/cg';
 import { GrDocumentPerformance } from 'react-icons/gr';
 import AdminNavbar from './navbar';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
 export default function AdminSidebar({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className={`drawer lg:drawer-open ${geistSans.className}`}>
+    <div className="drawer lg:drawer-open">
       <input
         id="my-drawer-4"
         type="checkbox"
