@@ -6,6 +6,13 @@ export type Attendance = {
   attendanceDate: string;
   clockInAt: string;
   clockOutAt: string | null;
+  // dari shift: jam kerja mulai dihitung & jam wajib selesai (null untuk absensi lama sebelum ada shift)
+  workStartAt: string | null;
+  requiredEndAt: string | null;
+  lateMinutes: number;
+  earlyCheckoutMinutes: number;
+  // terisi saat clock-out, maksimal sampai requiredEndAt (lembur tidak dihitung)
+  workMinutes: number | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -48,6 +55,9 @@ export type AttendanceLogQuery = {
 
 export type AttendanceRole = "DRIVER" | "WORKER";
 
+// filter status di report (sama dengan enum BE)
+export type PunctualityStatus = "ON_TIME" | "LATE" | "EARLY_CHECKOUT";
+
 // satu baris laporan admin (GET /attendances), include data karyawan & outlet
 export type AttendanceReportItem = AttendanceLog & {
   employee: {
@@ -65,5 +75,6 @@ export type AttendanceReportResponse = ApiResponse<AttendanceReportItem[]> & {
 export type AttendanceReportQuery = AttendanceLogQuery & {
   search?: string;
   role?: AttendanceRole;
+  status?: PunctualityStatus;
   outletId?: string;
 };

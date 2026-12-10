@@ -1,12 +1,14 @@
 import { MdStorefront } from "react-icons/md";
 import type { AttendanceLog } from "../types/attendance.types";
 import {
-  formatDuration,
+  formatMinutes,
   formatShortDate,
   formatTime,
+  getWorkedMinutes,
 } from "../utils/attendance.util";
+import PunctualityBadges from "./PunctualityBadges";
 
-const HEADERS = ["Date", "Clock In", "Clock Out", "Duration", "Outlet"];
+const HEADERS = ["Date", "Clock In", "Clock Out", "Work Hours", "Status", "Outlet"];
 
 function NotClockedOutBadge() {
   return (
@@ -23,7 +25,8 @@ function getLogTexts(log: AttendanceLog) {
     date: formatShortDate(log.attendanceDate),
     clockIn: formatTime(log.clockInAt),
     clockOut: clockOut ? formatTime(clockOut) : null,
-    duration: clockOut ? formatDuration(log.clockInAt, clockOut) : "-",
+    // jam kerja versi BE (mengikuti shift, lembur tidak dihitung), baru ada setelah clock-out
+    duration: clockOut ? formatMinutes(getWorkedMinutes(log, null) ?? 0) : "-",
   };
 }
 
@@ -41,14 +44,14 @@ function LogCard({ log }: { log: AttendanceLog }) {
   const text = getLogTexts(log);
   return (
     <li className="rounded-box border border-line bg-white p-4 shadow-sm">
-      <div className="mb-3 flex items-start justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <p className="font-heading font-semibold text-ink">{text.date}</p>
-        {!text.clockOut && <NotClockedOutBadge />}
+        {text.clockOut ? <PunctualityBadges attendance={log} /> : <NotClockedOutBadge />}
       </div>
       <dl className="grid grid-cols-3 gap-2 text-sm">
         <TimeItem label="Clock In">{text.clockIn}</TimeItem>
         <TimeItem label="Clock Out">{text.clockOut ?? "--:--"}</TimeItem>
-        <TimeItem label="Duration">{text.duration}</TimeItem>
+        <TimeItem label="Work Hours">{text.duration}</TimeItem>
       </dl>
       <p className="mt-3 flex items-center gap-1.5 border-t border-line pt-3 text-xs text-ink-muted">
         <MdStorefront aria-hidden="true" className="h-4 w-4" />
@@ -67,6 +70,7 @@ function LogRow({ log }: { log: AttendanceLog }) {
       <td className="tabular-nums">{text.clockIn}</td>
       <td className="tabular-nums">{text.clockOut ?? <NotClockedOutBadge />}</td>
       <td className="tabular-nums">{text.duration}</td>
+      <td>{text.clockOut ? <PunctualityBadges attendance={log} /> : "-"}</td>
       <td>{log.outlet.name}</td>
     </tr>
   );

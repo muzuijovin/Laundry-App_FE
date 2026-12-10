@@ -1,7 +1,7 @@
 "use client";
 
 import { MdSearch, MdStorefront } from "react-icons/md";
-import type { AttendanceRole } from "../types/attendance.types";
+import type { AttendanceRole, PunctualityStatus } from "../types/attendance.types";
 import { getWibDateKey } from "../utils/attendance.util";
 
 export type ReportFilterValues = {
@@ -9,6 +9,7 @@ export type ReportFilterValues = {
   startDate: string;
   endDate: string;
   role?: AttendanceRole;
+  status?: PunctualityStatus;
   outletId: string;
   order: "asc" | "desc";
 };
@@ -34,6 +35,13 @@ const DATE_PRESETS = [
   { label: "Today", daysAgo: 0 },
   { label: "7 Days", daysAgo: 6 },
   { label: "30 Days", daysAgo: 29 },
+];
+
+// filter status ketepatan waktu (diproses di BE)
+const STATUS_OPTIONS: { label: string; value: PunctualityStatus }[] = [
+  { label: "On time", value: "ON_TIME" },
+  { label: "Late", value: "LATE" },
+  { label: "Early checkout", value: "EARLY_CHECKOUT" },
 ];
 
 const fieldLabel = "flex min-w-0 flex-col gap-1 text-sm text-ink-muted";
@@ -115,6 +123,16 @@ export default function AttendanceReportFilter({ value, onChange, outlets, dateE
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <RoleTabs value={value.role} onChange={onChange} />
+        <div className="flex flex-wrap items-center gap-4">
+        <label className="flex items-center gap-2 text-sm text-ink-muted">
+          Status
+          <select className="select select-sm" value={value.status ?? ""} onChange={(e) => onChange({ status: (e.target.value || undefined) as PunctualityStatus | undefined })}>
+            <option value="">All status</option>
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
         <label className="flex items-center gap-2 text-sm text-ink-muted">
           Sort
           <select className="select select-sm" value={value.order} onChange={(e) => onChange({ order: e.target.value as ReportFilterValues["order"] })}>
@@ -122,6 +140,7 @@ export default function AttendanceReportFilter({ value, onChange, outlets, dateE
             <option value="asc">Oldest first</option>
           </select>
         </label>
+        </div>
       </div>
     </section>
   );

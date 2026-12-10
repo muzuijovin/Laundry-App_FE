@@ -30,17 +30,6 @@ export function formatLongDate(value: number) {
   }).format(new Date(value));
 }
 
-// durasi kerja, misal "7h 45m"; kalau belum clock-out dihitung sampai sekarang
-export function formatDuration(startAt: string, endAt: string | number) {
-  const totalMinutes = Math.max(
-    0,
-    Math.floor(
-      (new Date(endAt).getTime() - new Date(startAt).getTime()) / 60000,
-    ),
-  );
-  return `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m`;
-}
-
 // ambil pesan error dari BE ({ message }), fallback ke pesan umum
 export function getErrorMessage(error: unknown) {
   if (isAxiosError<{ message?: string }>(error))
@@ -74,4 +63,29 @@ export function getInitials(fullName: string) {
 // "WASHING" -> "Washing"
 export function toTitleCase(value: string) {
   return value.charAt(0) + value.slice(1).toLowerCase();
+}
+
+// menit -> "6h 5m" atau "14m" kalau kurang dari 1 jam
+export function formatMinutes(totalMinutes: number) {
+  const minutes = Math.max(0, Math.floor(totalMinutes));
+  const hours = Math.floor(minutes / 60);
+  return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+}
+
+const minutesBetween = (start: string, end: number) => Math.max(0, Math.floor((end - new Date(start).getTime()) / 60000));
+
+// jam kerja yang dihitung BE: mulai dari workStartAt, maksimal sampai requiredEndAt (lembur tidak dihitung)
+export function getWorkedMinutes(attendance: Attendance, now: number | null) {
+  if (attendance.workMinutes !== null) return attendance.workMinutes;
+  const start = attendance.workStartAt ?? attendance.clockInAt;
+  const end = attendance.clockOutAt ? new Date(attendance.clockOutAt).getTime() : now;
+  if (end === null) return null;
+  const requiredEnd = attendance.requiredEndAt ? new Date(attendance.requiredEndAt).getTime() : end;
+  return minutesBetween(start, Math.min(end, requiredEnd));
+}
+
+// sisa menit sebelum jam wajib selesai; > 0 berarti clock-out sekarang = early checkout
+export function getMinutesUntilRequiredEnd(attendance: Attendance | null | undefined) {
+  if (!attendance?.requiredEndAt) return 0;
+  return Math.max(0, Math.ceil((new Date(attendance.requiredEndAt).getTime() - Date.now()) / 60000));
 }
