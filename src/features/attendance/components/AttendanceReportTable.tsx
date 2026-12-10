@@ -1,13 +1,15 @@
 import type { AttendanceReportItem } from "../types/attendance.types";
 import {
-  formatDuration,
+  formatMinutes,
   formatShortDate,
   formatTime,
   getInitials,
+  getWorkedMinutes,
   toTitleCase,
 } from "../utils/attendance.util";
+import PunctualityBadges from "./PunctualityBadges";
 
-const HEADERS = ["Employee", "Role", "Date", "Clock In", "Clock Out", "Duration", "Status"];
+const HEADERS = ["Employee", "Role", "Date", "Clock In", "Clock Out", "Work Hours", "Status"];
 
 // teks yang sama dipakai kartu (HP) & tabel (desktop)
 function getRowTexts(item: AttendanceReportItem) {
@@ -20,7 +22,8 @@ function getRowTexts(item: AttendanceReportItem) {
     date: formatShortDate(item.attendanceDate),
     clockIn: formatTime(item.clockInAt),
     clockOut: clockOut ? formatTime(clockOut) : null,
-    duration: clockOut ? formatDuration(item.clockInAt, clockOut) : "-",
+    // jam kerja versi BE (mengikuti shift, lembur tidak dihitung)
+    duration: clockOut ? formatMinutes(getWorkedMinutes(item, null) ?? 0) : "-",
   };
 }
 
@@ -44,24 +47,13 @@ function RoleBadge({ label }: { label: string }) {
   return <span className="whitespace-nowrap rounded-full bg-info-soft px-2.5 py-1 text-xs font-semibold text-info-text">{label}</span>;
 }
 
-// tanpa data shift, status hanya: sudah pulang atau masih bekerja
-function StatusBadge({ isDone }: { isDone: boolean }) {
-  const className = isDone ? "bg-success-soft text-success-text" : "bg-warning-soft text-warning-text";
-  return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}>
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
-      {isDone ? "Completed" : "On duty"}
-    </span>
-  );
-}
-
 function ReportCard({ item }: { item: AttendanceReportItem }) {
   const text = getRowTexts(item);
   return (
     <li className="flex min-w-0 flex-col gap-3 rounded-box border border-line bg-white p-4 shadow-sm">
       <div className="flex min-w-0 items-start justify-between gap-2">
         <EmployeeCell text={text} />
-        <StatusBadge isDone={!!text.clockOut} />
+        <PunctualityBadges attendance={item} />
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
         <RoleBadge label={text.role} />
@@ -69,7 +61,7 @@ function ReportCard({ item }: { item: AttendanceReportItem }) {
         <span>· {item.outlet.name}</span>
       </div>
       <dl className="grid grid-cols-3 gap-2 border-t border-line pt-3 text-sm">
-        {[["Clock In", text.clockIn], ["Clock Out", text.clockOut ?? "--:--"], ["Duration", text.duration]].map(([label, value]) => (
+        {[["Clock In", text.clockIn], ["Clock Out", text.clockOut ?? "--:--"], ["Work Hours", text.duration]].map(([label, value]) => (
           <div key={label}>
             <dt className="text-xs text-ink-muted">{label}</dt>
             <dd className="mt-0.5 font-semibold tabular-nums text-ink">{value}</dd>
@@ -88,9 +80,9 @@ function ReportRow({ item }: { item: AttendanceReportItem }) {
       <td><RoleBadge label={text.role} /></td>
       <td className="whitespace-nowrap">{text.date}</td>
       <td className="tabular-nums">{text.clockIn}</td>
-      <td className="tabular-nums">{text.clockOut ?? <span className="italic">On duty</span>}</td>
+      <td className="tabular-nums">{text.clockOut ?? "-"}</td>
       <td className="tabular-nums font-semibold text-ink">{text.duration}</td>
-      <td><StatusBadge isDone={!!text.clockOut} /></td>
+      <td><PunctualityBadges attendance={item} /></td>
     </tr>
   );
 }

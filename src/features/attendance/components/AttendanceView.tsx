@@ -3,7 +3,14 @@
 import { MdErrorOutline, MdInfoOutline } from "react-icons/md";
 import { useClockInOut } from "../hooks/useClockInOut";
 import { useTodayAttendance } from "../hooks/useTodayAttendance";
-import { getAttendanceStatus, getErrorMessage } from "../utils/attendance.util";
+import type { Attendance } from "../types/attendance.types";
+import {
+  formatMinutes,
+  formatTime,
+  getAttendanceStatus,
+  getErrorMessage,
+  getMinutesUntilRequiredEnd,
+} from "../utils/attendance.util";
 import AttendanceButton from "./AttendanceButton";
 import AttendanceStatusTabs from "./AttendanceStatusTabs";
 import AttendanceSummary from "./AttendanceSummary";
@@ -37,9 +44,13 @@ function Notice({
   );
 }
 
-// clock-out tidak bisa dibatalkan, jadi minta konfirmasi dulu
-const confirmClockOut = () =>
-  window.confirm("Clock out now? You can't clock in again today.");
+// clock-out tidak bisa dibatalkan, jadi minta konfirmasi dulu; peringatkan kalau belum jam wajib selesai
+function confirmClockOut(attendance: Attendance | null | undefined) {
+  const earlyMinutes = getMinutesUntilRequiredEnd(attendance);
+  if (!earlyMinutes || !attendance?.requiredEndAt) return window.confirm("Clock out now? You can't clock in again today.");
+  const endAt = formatTime(attendance.requiredEndAt);
+  return window.confirm(`Your shift ends at ${endAt}. Clocking out now will be recorded as early checkout (${formatMinutes(earlyMinutes)}). Continue?`);
+}
 
 // halaman absensi harian driver & worker (SCRUM-22, SCRUM-23)
 export default function AttendanceView() {
@@ -67,7 +78,7 @@ export default function AttendanceView() {
           status={status}
           isPending={mutation.isPending}
           onClockIn={() => mutation.mutate("in")}
-          onClockOut={() => confirmClockOut() && mutation.mutate("out")}
+          onClockOut={() => confirmClockOut(attendance) && mutation.mutate("out")}
         />
         {mutation.isError && (
           <Notice tone="error">{getErrorMessage(mutation.error)}</Notice>
