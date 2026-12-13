@@ -4,6 +4,8 @@ import { siteConfig } from '@/config/site.config';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import QueryProvider from '@/providers/queryProviders';
+import AuthSync from '@/components/shared/AuthSync';
+import { ToastContainer } from 'react-toastify';
 
 // body & label
 const inter = Inter({
@@ -50,7 +52,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       )}
     >
       <body className="min-h-full flex flex-col">
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          <AuthSync />
+          {children}
+        </QueryProvider>
+        <ToastContainer />
       </body>
     </html>
   );

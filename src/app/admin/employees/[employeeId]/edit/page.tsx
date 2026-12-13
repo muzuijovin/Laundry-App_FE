@@ -20,6 +20,8 @@ import { Suspense, useEffect } from 'react';
 import usePutEmployee from '@/hooks/employees/usePutEmployee';
 import { toast } from 'react-toastify';
 import { AxiosError } from 'axios';
+import withAuthGuard from '@/hoc/withAuthGuard';
+import { ROLES } from '@/constants/roles';
 
 function EmployeeEditForm() {
   const { employeeId } = useParams<{ employeeId: string }>();
@@ -280,7 +282,7 @@ function EmployeeEditForm() {
   );
 }
 
-export default function EmployeeEdit() {
+function EmployeeEdit() {
   return (
     <Suspense
       fallback={
@@ -293,3 +295,5 @@ export default function EmployeeEdit() {
     </Suspense>
   );
 }
+
+export default withAuthGuard(EmployeeEdit, [ROLES.SUPER_ADMIN]);

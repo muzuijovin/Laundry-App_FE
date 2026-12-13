@@ -20,8 +20,10 @@ import usePostNewOutlet from '@/hooks/outlets/usePostNewOutlet';
 import { toast } from 'react-toastify';
 import { AxiosError } from 'axios';
 import ConfirmSubmitDialog from '@/features/outlet/components/ConfirmSubmitDialog';
+import withAuthGuard from '@/hoc/withAuthGuard';
+import { ROLES } from '@/constants/roles';
 
-export default function NewOutlet() {
+function NewOutletPage() {
   const {
     register,
     handleSubmit,
@@ -250,3 +252,5 @@ export default function NewOutlet() {
     </>
   );
 }
+
+export default withAuthGuard(NewOutletPage, [ROLES.SUPER_ADMIN]);
