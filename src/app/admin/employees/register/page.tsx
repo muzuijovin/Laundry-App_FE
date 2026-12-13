@@ -17,8 +17,10 @@ import {
 } from '@/features/admin/validations/employeeRegisterSchema';
 import usePostEmployee from '@/hooks/employees/usePostEmployee';
 import { AxiosError } from 'axios';
+import withAuthGuard from '@/hoc/withAuthGuard';
+import { ROLES } from '@/constants/roles';
 
-export default function EmployeeRegister() {
+function EmployeeRegisterPage() {
   const stations = process.env.NEXT_PUBLIC_STATIONS?.split(',') ?? [];
 
   const {
@@ -257,3 +259,5 @@ export default function EmployeeRegister() {
     </>
   );
 }
+
+export default withAuthGuard(EmployeeRegisterPage, [ROLES.SUPER_ADMIN]);

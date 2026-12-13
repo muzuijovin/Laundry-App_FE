@@ -25,6 +25,8 @@ import useGetLaundryItems from '@/hooks/laundry-items/useGetLaundryItems';
 import { toast } from 'react-toastify';
 import { AxiosError } from 'axios';
 import AddItemDialog from '@/features/order/components/addItemDialog';
+import withAuthGuard from '@/hoc/withAuthGuard';
+import { ROLES } from '@/constants/roles';
 
 function ProcessOrderContent() {
   const router = useRouter();
@@ -246,10 +248,15 @@ function ProcessOrderContent() {
   );
 }
 
-export default function ProcessOrderPage() {
+function ProcessOrderPage() {
   return (
     <Suspense fallback={''}>
       <ProcessOrderContent />
     </Suspense>
   );
 }
+
+export default withAuthGuard(ProcessOrderPage, [
+  ROLES.SUPER_ADMIN,
+  ROLES.OUTLET_ADMIN,
+]);
