@@ -18,8 +18,10 @@ import {
 import AccountCards from '@/features/user/components/accountCards';
 import Link from 'next/link';
 import DeleteUserDialog from '@/features/user/components/deleteUserDialog';
+import withAuthGuard from '@/hoc/withAuthGuard';
+import { ROLES } from '@/constants/roles';
 
-export default function AdminUsersPage() {
+function AdminUsersPage() {
   const [filter, setFilter] = useState<UserFilter>({ page: 1, limit: 10 });
   const resetFilter: UserFilter = { page: 1, limit: 10 };
   const { data: outlet = [] } = useGetOutlets();
@@ -257,3 +259,8 @@ export default function AdminUsersPage() {
     </>
   );
 }
+
+export default withAuthGuard(AdminUsersPage, [
+  ROLES.SUPER_ADMIN,
+  ROLES.OUTLET_ADMIN,
+]);

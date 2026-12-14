@@ -51,12 +51,12 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         'font-sans',
       )}
     >
-      <body className='min-h-full flex flex-col'>
+      <body className="min-h-full flex flex-col">
         <QueryProvider>
           <AuthSync />
           {children}
-          <ToastContainer />
         </QueryProvider>
+        <ToastContainer />
       </body>
     </html>
   );

@@ -16,15 +16,6 @@ import { Mail } from 'lucide-react';
 import AuthShell from '@/features/auth/components/AuthShell';
 import PasswordInput from '@/features/auth/components/PasswordInput';
 import useLogin from '@/hooks/auths/useLogin';
-import { ROLES } from '@/constants/roles';
-
-const HOME_BY_ROLE: Record<string, string> = {
-  [ROLES.CUSTOMER]: '/',
-  [ROLES.SUPER_ADMIN]: '/admin',
-  [ROLES.OUTLET_ADMIN]: '/admin',
-  [ROLES.WORKER]: '/worker',
-  [ROLES.DRIVER]: '/driver',
-};
 
 export default function AuthLoginPage() {
   const router = useRouter();
@@ -51,73 +42,44 @@ export default function AuthLoginPage() {
         toast.success(
           `Welcome ${user.fullName}, you have logged in successfully`,
         );
-        router.replace(HOME_BY_ROLE[user.role] ?? '/');
+        // replace supaya tombol back tidak kembali ke halaman login
+        router.replace('/');
       },
       onError: (err) => {
         const message =
           err instanceof AxiosError ? err.response?.data.message : undefined;
-        toast.error(message ?? 'Login failed');
+        toast.error(message ?? 'Logging in failed');
       },
     });
   };
 
   return (
-    <AuthShell
-      backHref='/'
-      backLabel='Beranda'
-      footer={
-        <>
-          Belum punya akun?{' '}
-          <Link href='/register' className='font-semibold text-primary'>
-            Daftar sekarang
-          </Link>
-        </>
-      }
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="mx-auto mt-24 flex max-w-sm flex-col gap-3"
     >
-      <h1 className='font-heading text-2xl font-bold'>Masuk ke Akun</h1>
-      <p className='mt-1 text-sm text-neutral'>
-        Kelola pickup laundry, lacak status cucian, dan selesaikan pembayaran
-        Anda.
-      </p>
+      <input
+        {...register('email')}
+        placeholder="Email"
+        className="input input-bordered"
+      />
+      {errors.email && (
+        <p className="text-sm text-error">{errors.email.message}</p>
+      )}
 
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className='mt-5 flex flex-col gap-3'
-      >
-        <label className='text-sm font-semibold'>Email</label>
-        <label className='input input-bordered flex w-full items-center gap-2'>
-          <Mail size={18} />
-          <input
-            {...register('email')}
-            placeholder='rina.kartika@gmail.com'
-            className='grow'
-          />
-        </label>
-        {errors.email && (
-          <p className='text-sm text-error'>{errors.email.message}</p>
-        )}
+      <input
+        {...register('password')}
+        type="password"
+        placeholder="Password"
+        className="input input-bordered"
+      />
+      {errors.password && (
+        <p className="text-sm text-error">{errors.password.message}</p>
+      )}
 
-        <div className='flex items-center justify-between'>
-          <label className='text-sm font-semibold'>Password</label>
-          <Link
-            href='/reset-password'
-            className='text-xs font-semibold text-primary'
-          >
-            Lupa password?
-          </Link>
-        </div>
-        <PasswordInput
-          registration={register('password')}
-          placeholder='Masukkan password'
-        />
-        {errors.password && (
-          <p className='text-sm text-error'>{errors.password.message}</p>
-        )}
-
-        <button disabled={isPending} className='btn btn-primary w-full'>
-          {isPending ? 'Memproses...' : 'Masuk Sekarang'}
-        </button>
-      </form>
-    </AuthShell>
+      <button disabled={isPending} className="btn btn-primary">
+        {isPending ? 'Logging in...' : 'Login'}
+      </button>
+    </form>
   );
 }

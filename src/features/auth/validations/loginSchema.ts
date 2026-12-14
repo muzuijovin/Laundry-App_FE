@@ -2,10 +2,11 @@ import * as z from 'zod';
 
 export const loginSchema = z.object({
   email: z
-    .email('Email format must be valid')
+    .string('Email is required')
     .trim()
     .toLowerCase()
-    .max(255, 'Email must be less than 256 characters'),
+    .max(255, 'Email must be less than 256 characters')
+    .pipe(z.email('Email format must be valid')),
 
   password: z
     .string()

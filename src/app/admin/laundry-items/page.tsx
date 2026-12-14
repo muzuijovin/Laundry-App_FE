@@ -1,9 +1,6 @@
 'use client';
 
-import {
-  IoCloseCircleSharp,
-  IoCheckmarkCircleSharp,
-} from 'react-icons/io5';
+import { IoCloseCircleSharp, IoCheckmarkCircleSharp } from 'react-icons/io5';
 import { FaDatabase, FaPlus } from 'react-icons/fa';
 import { MdNavigateNext, MdNavigateBefore } from 'react-icons/md';
 import { useEffect, useState } from 'react';
@@ -15,6 +12,8 @@ import { tanggal } from '@/utils/localDate';
 import CreateNewItemDialog from '@/features/laundry-items/components/createNewItemDialog';
 import EditItemDialog from '@/features/laundry-items/components/editItemDialog';
 import DeleteItemDialog from '@/features/laundry-items/components/deleteItemDialog';
+import withAuthGuard from '@/hoc/withAuthGuard';
+import { ROLES } from '@/constants/roles';
 
 const sortOptions = [
   {
@@ -27,7 +26,7 @@ const sortOptions = [
   },
 ];
 
-export default function AdminLaundryItemsPage() {
+function AdminLaundryItemsPage() {
   const [filter, setFilter] = useState<ItemFiler>({ page: 1, limit: 10 });
   const { data, isPending } = useGetLaundryItems(filter);
   const item = data?.data ?? [];
@@ -53,10 +52,10 @@ export default function AdminLaundryItemsPage() {
   };
 
   useEffect(() => {
-  if (meta && meta.totalPages > 0 && filter.page > meta.totalPages) {
-    setFilter((prev) => ({ ...prev, page: meta.totalPages }));
-  }
-}, [meta, filter.page]);
+    if (meta && meta.totalPages > 0 && filter.page > meta.totalPages) {
+      setFilter((prev) => ({ ...prev, page: meta.totalPages }));
+    }
+  }, [meta, filter.page]);
 
   return (
     <>
@@ -137,7 +136,7 @@ export default function AdminLaundryItemsPage() {
                   </label>
                 </td>
                 <td>
-                  <div className='flex gap-2'>
+                  <div className="flex gap-2">
                     <EditItemDialog item={l} />
                     <DeleteItemDialog item={l} />
                   </div>
@@ -169,3 +168,8 @@ export default function AdminLaundryItemsPage() {
     </>
   );
 }
+
+export default withAuthGuard(AdminLaundryItemsPage, [
+  ROLES.SUPER_ADMIN,
+  ROLES.OUTLET_ADMIN,
+]);

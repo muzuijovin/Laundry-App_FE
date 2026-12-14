@@ -1,3 +1,5 @@
+import DriverShell from "@/features/driver/components/DriverShell";
+
 export default function DriverLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <DriverShell>{children}</DriverShell>;
 }
