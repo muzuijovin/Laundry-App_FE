@@ -5,6 +5,8 @@ export type OrderDetail = {
   orderNumber: string;
   status: string;
   scheduledPickupAt: string;
+  distanceKm: string;
+  processedAt: string | null;
   address: {
     recipientName: string;
     phone: string;
