@@ -11,6 +11,10 @@ import {
   LoginOutput,
   loginSchema,
 } from '@/features/auth/validations/loginSchema';
+import Link from 'next/link';
+import { Mail } from 'lucide-react';
+import AuthShell from '@/features/auth/components/AuthShell';
+import PasswordInput from '@/features/auth/components/PasswordInput';
 import useLogin from '@/hooks/auths/useLogin';
 
 export default function AuthLoginPage() {

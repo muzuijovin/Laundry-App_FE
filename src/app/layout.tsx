@@ -42,7 +42,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
-      lang="id"
+      lang='id'
       className={cn(
         'h-full',
         'antialiased',
