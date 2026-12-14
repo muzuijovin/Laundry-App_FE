@@ -4,6 +4,7 @@ import { siteConfig } from '@/config/site.config';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import QueryProvider from '@/providers/queryProviders';
+import AuthSync from '@/components/shared/AuthSync';
 
 // body & label
 const inter = Inter({
@@ -40,7 +41,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
-      lang="id"
+      lang='id'
       className={cn(
         'h-full',
         'antialiased',
@@ -49,8 +50,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         'font-sans',
       )}
     >
-      <body className="min-h-full flex flex-col">
-        <QueryProvider>{children}</QueryProvider>
+      <body className='min-h-full flex flex-col'>
+        <QueryProvider>
+          <AuthSync />
+          {children}
+        </QueryProvider>
       </body>
     </html>
   );

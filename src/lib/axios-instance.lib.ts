@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/stores/auth.store";
 
 export const axiosInstance = axios.create({
@@ -6,17 +6,40 @@ export const axiosInstance = axios.create({
   withCredentials: true,
 });
 
-// Auth endpoints are expected to return 401 (wrong password, no session yet),
-// so they must not trigger the global logout.
-const SKIP_401 = ["/auth/login", "/auth/me"];
+const SKIP_REFRESH = [
+  "/auths/login",
+  "/auths/register",
+  "/auths/verify-email",
+  "/auths/resend-verification",
+  "/auths/refresh",
+];
+
+let refreshPromise: Promise<unknown> | null = null;
 
 axiosInstance.interceptors.response.use(
   (res) => res,
-  (error) => {
-    const url: string = error.config?.url ?? "";
-    if (error.response?.status === 401 && !SKIP_401.some((p) => url.includes(p))) {
-      useAuthStore.getState().clearAuth();
+  async (error) => {
+    const original = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+    const url: string = original?.url ?? "";
+
+    if (error.response?.status !== 401 || SKIP_REFRESH.some((p) => url.includes(p)))
+      return Promise.reject(error);
+
+    if (!original._retry) {
+      original._retry = true;
+      try {
+        // beberapa request 401 bersamaan cukup refresh 1x
+        refreshPromise ??= axiosInstance
+          .post("/auths/refresh")
+          .finally(() => (refreshPromise = null));
+        await refreshPromise;
+        return axiosInstance(original); // ulangi request dengan cookie baru
+      } catch {
+        // session 24 jam habis → logout di bawah
+      }
     }
+
+    useAuthStore.getState().clearAuth();
     return Promise.reject(error);
   },
 );
