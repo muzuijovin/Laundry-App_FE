@@ -1,5 +1,4 @@
 import AdminSidebar from '@/features/admin/components/sidebar';
-import { ToastContainer } from 'react-toastify';
 
 export default function AdminLayout({
   children,
@@ -8,10 +7,7 @@ export default function AdminLayout({
 }) {
   return (
     <AdminSidebar>
-      <div className="bg-white min-h-screen md:p-5">
-        {children}
-        <ToastContainer />
-      </div>
+      <div className="bg-white min-h-screen md:p-5">{children}</div>
     </AdminSidebar>
   );
 }

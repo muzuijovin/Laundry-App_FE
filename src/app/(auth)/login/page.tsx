@@ -61,7 +61,7 @@ export default function AuthLoginPage() {
     });
   };
 
-    return (
+  return (
     <AuthShell
       backHref='/'
       backLabel='Beranda'
@@ -76,10 +76,14 @@ export default function AuthLoginPage() {
     >
       <h1 className='font-heading text-2xl font-bold'>Masuk ke Akun</h1>
       <p className='mt-1 text-sm text-neutral'>
-        Kelola pickup laundry, lacak status cucian, dan selesaikan pembayaran Anda.
+        Kelola pickup laundry, lacak status cucian, dan selesaikan pembayaran
+        Anda.
       </p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className='mt-5 flex flex-col gap-3'>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className='mt-5 flex flex-col gap-3'
+      >
         <label className='text-sm font-semibold'>Email</label>
         <label className='input input-bordered flex w-full items-center gap-2'>
           <Mail size={18} />
@@ -95,7 +99,10 @@ export default function AuthLoginPage() {
 
         <div className='flex items-center justify-between'>
           <label className='text-sm font-semibold'>Password</label>
-          <Link href='/reset-password' className='text-xs font-semibold text-primary'>
+          <Link
+            href='/reset-password'
+            className='text-xs font-semibold text-primary'
+          >
             Lupa password?
           </Link>
         </div>
