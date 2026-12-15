@@ -1,7 +1,13 @@
+'use client';
+
+import { useAuthStore } from '@/stores/auth.store';
+import { capitalize } from '@/utils/capitalize';
 import { FaUserTie } from 'react-icons/fa6';
 import { IoMdNotificationsOutline } from 'react-icons/io';
 
 export default function AdminNavbar() {
+  const { fullName, role } = useAuthStore();
+
   return (
     <>
       <nav className="navbar w-full bg-base-300 flex justify-between pr-8 top-0 sticky z-50">
@@ -30,8 +36,8 @@ export default function AdminNavbar() {
           <IoMdNotificationsOutline className="text-xl" />
           <div className="flex items-center gap-3">
             <div>
-              <h2 className="text-sm font-semibold">Ariviano Sumantri</h2>
-              <label className="text-sm">Super Admin</label>
+              <h2 className="text-sm font-semibold">{fullName}</h2>
+              <label className="text-sm">{capitalize(role)}</label>
             </div>
             <FaUserTie className="text-2xl" />
           </div>
