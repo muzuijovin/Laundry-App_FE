@@ -48,7 +48,9 @@ export default function AdminSidebar({
                 data-tip="Dashboard"
               >
                 <LuLayoutDashboard />
-                <span className="is-drawer-close:hidden">Dashboard</span>
+                <a href="/admin" className="is-drawer-close:hidden">
+                  Dashboard
+                </a>
               </button>
             </li>
             <li>
@@ -57,7 +59,9 @@ export default function AdminSidebar({
                 data-tip="Pesanan"
               >
                 <RiOrderPlayFill />
-                <span className="is-drawer-close:hidden">Pesanan</span>
+                <a href="/admin/orders" className="is-drawer-close:hidden">
+                  Pesanan
+                </a>
               </button>
             </li>
             <li>
