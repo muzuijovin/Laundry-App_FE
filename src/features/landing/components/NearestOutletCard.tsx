@@ -1,3 +1,4 @@
+'use client';
 import { Store } from 'lucide-react';
 import { LandingOutlet } from '@/api/landing/getLanding';
 import { LocationStatus } from '@/stores/location.store';
@@ -7,6 +8,7 @@ import {
   formatKm,
   isOutletOpen,
 } from '../utils/landing.util';
+import { useNow } from '@/features/attendance/hooks/useNow';
 
 type NearestOutletCardProps = {
   outlet: LandingOutlet | null;
@@ -17,14 +19,15 @@ export default function NearestOutletCard({
   outlet,
   status,
 }: NearestOutletCardProps) {
-  const isOpen = isOutletOpen(new Date());
+  const now = useNow();
+  const isOpen = now !== null && isOutletOpen(new Date(now));
   const distanceKm = outlet?.distanceKm ?? 0;
 
   return (
     <section className='space-y-3'>
       <div className='flex items-center justify-between'>
         <h2 className='font-heading text-lg font-bold'>Outlet Terdekat</h2>
-        {outlet && (
+        {outlet && now !== null && (
           <span
             className={`badge badge-sm font-semibold ${
               isOpen ? 'badge-success badge-soft' : 'badge-ghost'

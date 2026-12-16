@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { House, MapPin, ReceiptText, Truck, User } from 'lucide-react';
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { href: '/', label: 'Beranda', Icon: House },
   { href: '/pickup', label: 'Pickup', Icon: Truck },
   { href: '/orders', label: 'Pesanan', Icon: ReceiptText },
@@ -12,19 +12,21 @@ const NAV_ITEMS = [
   { href: '/profile', label: 'Profil', Icon: User },
 ];
 
+export function isNavActive(pathname: string, href: string) {
+  return href === '/' ? pathname === '/' : pathname.startsWith(href);
+}
+
 export default function CustomerNav() {
   const pathname = usePathname();
 
   return (
     <nav
       aria-label='Menu pelanggan'
-      className='sticky bottom-0 z-20 mt-auto border-t border-line bg-base-100'
+      className='sticky bottom-0 z-20 mt-auto hidden border-t border-line bg-base-100 max-md:block'
     >
-      <ul className='mx-auto grid w-full max-w-md grid-cols-5'>
+      <ul className='mx-auto grid w-full grid-cols-5'>
         {NAV_ITEMS.map(({ href, label, Icon }) => {
-          // "/" harus sama persis, kalau tidak semua halaman dianggap Beranda
-          const isActive =
-            href === '/' ? pathname === '/' : pathname.startsWith(href);
+          const isActive = isNavActive(pathname, href);
 
           return (
             <li key={href}>

@@ -1,6 +1,8 @@
+'use client';
 import Link from 'next/link';
 import { siteConfig } from '@/config/site.config';
 import { formatHour } from '../utils/landing.util';
+import { useNow } from '@/features/attendance/hooks/useNow';
 
 const FOOTER_LINKS = [
   { href: '/pickup', label: 'Pesan Pickup' },
@@ -10,6 +12,9 @@ const FOOTER_LINKS = [
 ];
 
 export default function LandingFooter() {
+  const now = useNow();
+  const year = now !== null ? new Date(now).getFullYear() : null;
+
   return (
     <footer className='border-t border-line bg-base-100'>
       <div className='mx-auto w-full max-w-md px-4 py-6'>
@@ -28,8 +33,7 @@ export default function LandingFooter() {
           ))}
         </nav>
         <p className='mt-3 text-xs text-ink-muted'>
-          © {new Date().getFullYear()} {siteConfig.name} App. Layanan
-          antar-jemput multi-cabang.
+          © {year} {siteConfig.name} App. Layanan antar-jemput multi-cabang.
         </p>
       </div>
     </footer>

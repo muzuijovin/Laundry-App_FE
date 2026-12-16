@@ -1,5 +1,4 @@
 'use client';
-
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -43,7 +42,6 @@ export default function AuthLoginPage() {
         toast.success(
           `Welcome ${user.fullName}, you have logged in successfully`,
         );
-        // replace supaya tombol back tidak kembali ke halaman login
         router.replace('/');
       },
       onError: (err) => {
@@ -79,7 +77,7 @@ export default function AuthLoginPage() {
           <Mail size={18} />
           <input
             {...register('email')}
-            placeholder='rina.kartika@gmail.com'
+            placeholder='Masukkan email'
             className='grow'
           />
         </label>

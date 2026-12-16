@@ -1,5 +1,4 @@
 'use client';
-
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,7 +28,6 @@ export default function AuthRegisterPage() {
   const onSubmit = (data: RegisterOutput) => {
     mutate(data, {
       onSuccess: (res) => {
-        // message dari BE sudah membedakan email terkirim / gagal
         toast.success(res.message);
         reset();
       },
@@ -64,7 +62,7 @@ export default function AuthRegisterPage() {
         <label className='text-sm font-semibold'>Nama Lengkap</label>
         <input
           {...register('fullName')}
-          placeholder='Rina Kartika'
+          placeholder='Masukkan nama lengkap'
           className='input input-bordered w-full'
         />
         {errors.fullName && (
@@ -76,7 +74,7 @@ export default function AuthRegisterPage() {
           <Mail size={18} />
           <input
             {...register('email')}
-            placeholder='rina.kartika@gmail.com'
+            placeholder='Masukkan email'
             className='grow'
           />
         </label>
