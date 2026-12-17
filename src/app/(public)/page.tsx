@@ -17,7 +17,7 @@ export default function PublicPage() {
 
   return (
     <>
-      <main className='mx-auto w-full max-w-md space-y-6 px-4 py-4'>
+      <main className='mx-auto w-full max-w-6xl space-y-12 px-8 py-10 max-lg:space-y-10 max-lg:px-6 max-md:space-y-6 max-md:px-4 max-md:py-4'>
         <LocationBanner />
         <HeroCarousel isLoggedIn={isCustomer} />
         {isError ? (

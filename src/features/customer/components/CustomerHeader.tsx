@@ -23,13 +23,12 @@ export default function CustomerHeader() {
   const { data } = useGetLanding(coords);
   const nearest = data?.nearestOutlet;
 
-  // sebelum login: tagline; sesudah login: outlet terdekat + jarak
   const showOutlet = isCustomer && nearest;
   const subtitle = showOutlet
     ? `${nearest.name} · ${formatKm(nearest.distanceKm ?? 0)} km`
     : siteConfig.tagline;
 
-    return (
+  return (
     <header className='sticky top-0 z-20 border-b border-line bg-base-100'>
       <div className='mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-8 max-lg:px-6 max-md:px-4'>
         <Link href='/' className='flex shrink-0 items-center gap-2'>

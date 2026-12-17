@@ -11,17 +11,19 @@ export default function LocationBanner() {
     return null;
 
   return (
-    <section className='rounded-2xl border border-line bg-base-100 p-4 shadow-sm'>
-      <div className='flex items-center gap-2'>
-        <MapPin size={18} className='text-success' />
-        <p className='font-semibold'>Aktifkan Lokasi Anda</p>
+    <section className='flex items-center justify-between gap-6 rounded-2xl border border-line bg-base-100 p-5 shadow-sm max-md:flex-col max-md:items-start max-md:gap-3 max-md:p-4'>
+      <div>
+        <div className='flex items-center gap-2'>
+          <MapPin size={18} className='text-success' />
+          <p className='font-semibold'>Aktifkan Lokasi Anda</p>
+        </div>
+        <p className='mt-1 text-sm text-ink-muted'>
+          {status === 'denied'
+            ? 'Izin lokasi ditolak. Aktifkan lokasi dari pengaturan browser Anda.'
+            : 'Izinkan akses koordinat agar kami dapat mencocokkan outlet laundry terdekat secara otomatis.'}
+        </p>
       </div>
-      <p className='mt-1 text-sm text-ink-muted'>
-        {status === 'denied'
-          ? 'Izin lokasi ditolak. Aktifkan lokasi dari pengaturan browser Anda.'
-          : 'Izinkan akses koordinat agar kami dapat mencocokkan outlet laundry terdekat secara otomatis.'}
-      </p>
-      <div className='mt-3 flex items-center gap-2'>
+      <div className='flex shrink-0 items-center gap-2'>
         <button
           type='button'
           onClick={requestLocation}

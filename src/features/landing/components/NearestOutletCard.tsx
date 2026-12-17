@@ -1,14 +1,15 @@
 'use client';
+
 import { Store } from 'lucide-react';
 import { LandingOutlet } from '@/api/landing/getLanding';
 import { LocationStatus } from '@/stores/location.store';
+import { useNow } from '@/features/attendance/hooks/useNow';
 import { capitalize } from '@/utils/capitalize';
 import {
   estimatePickupMinutes,
   formatKm,
   isOutletOpen,
 } from '../utils/landing.util';
-import { useNow } from '@/features/attendance/hooks/useNow';
 
 type NearestOutletCardProps = {
   outlet: LandingOutlet | null;
@@ -24,12 +25,14 @@ export default function NearestOutletCard({
   const distanceKm = outlet?.distanceKm ?? 0;
 
   return (
-    <section className='space-y-3'>
+    <section className='space-y-4 max-md:space-y-3'>
       <div className='flex items-center justify-between'>
-        <h2 className='font-heading text-lg font-bold'>Outlet Terdekat</h2>
+        <h2 className='font-heading text-2xl font-bold max-md:text-lg'>
+          Outlet Terdekat
+        </h2>
         {outlet && now !== null && (
           <span
-            className={`badge badge-sm font-semibold ${
+            className={`badge font-semibold max-md:badge-sm ${
               isOpen ? 'badge-success badge-soft' : 'badge-ghost'
             }`}
           >
@@ -38,9 +41,9 @@ export default function NearestOutletCard({
         )}
       </div>
 
-      <div className='rounded-2xl border border-line bg-base-100 p-4 shadow-sm'>
+      <div className='rounded-2xl border border-line bg-base-100 p-6 shadow-sm max-md:p-4'>
         {outlet ? (
-          <>
+          <div className='flex items-center justify-between gap-6 max-md:flex-col max-md:items-start max-md:gap-3'>
             <div className='flex items-start gap-3'>
               <div className='rounded-lg bg-base-200 p-2 text-primary'>
                 <Store size={20} />
@@ -53,11 +56,11 @@ export default function NearestOutletCard({
                 </p>
               </div>
             </div>
-            <p className='mt-3 text-sm text-ink-muted'>
+            <p className='max-w-sm text-right text-sm text-ink-muted max-md:max-w-none max-md:text-left'>
               {outlet.addressLine}, {capitalize(outlet.district)},{' '}
               {capitalize(outlet.city)}
             </p>
-          </>
+          </div>
         ) : (
           <p className='text-sm text-ink-muted'>
             {status === 'granted'

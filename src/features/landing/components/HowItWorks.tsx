@@ -26,15 +26,17 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section className='space-y-3'>
-      <h2 className='font-heading text-lg font-bold'>Cara Kerja</h2>
-      <ul className='space-y-3'>
+    <section className='space-y-4 max-md:space-y-3'>
+      <h2 className='font-heading text-2xl font-bold max-md:text-lg'>
+        Cara Kerja
+      </h2>
+      <ul className='grid grid-cols-3 gap-6 max-lg:gap-4 max-md:grid-cols-1 max-md:gap-3'>
         {STEPS.map(({ title, description, Icon, iconClass }) => (
           <li
             key={title}
-            className='flex items-start gap-3 rounded-2xl border border-line bg-base-100 p-4 shadow-sm'
+            className='flex flex-col items-start gap-4 rounded-2xl border border-line bg-base-100 p-6 shadow-sm max-lg:p-5 max-md:flex-row max-md:gap-3 max-md:p-4'
           >
-            <div className={`rounded-full p-2.5 ${iconClass}`}>
+            <div className={`shrink-0 rounded-full p-2.5 ${iconClass}`}>
               <Icon size={20} />
             </div>
             <div>

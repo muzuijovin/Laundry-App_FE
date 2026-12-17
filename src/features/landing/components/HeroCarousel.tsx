@@ -34,43 +34,51 @@ export default function HeroCarousel({ isLoggedIn }: HeroCarouselProps) {
   const next = () => setIndex((i) => (i + 1) % SLIDES.length);
 
   return (
-    <section className='overflow-hidden rounded-2xl border border-line bg-base-100 shadow-sm'>
-      <div className='relative h-56'>
+       <section className='grid grid-cols-2 overflow-hidden rounded-3xl border border-line bg-base-100 shadow-sm max-md:grid-cols-1 max-md:rounded-2xl'>
+      <div className='relative min-h-105 max-lg:min-h-85 max-md:min-h-56'>
         <Image
           src={slide.image}
           alt=''
           fill
           priority
-          sizes='(max-width: 448px) 100vw, 448px'
+          sizes='(max-width: 767px) 100vw, 50vw'
           className='object-cover'
         />
         <div className='absolute inset-0 bg-linear-to-t from-black/60 to-transparent' />
-        <div className='absolute inset-x-4 bottom-4 space-y-2'>
+        <div className='absolute inset-x-8 bottom-8 space-y-3 max-md:inset-x-4 max-md:bottom-4 max-md:space-y-2'>
           <span className='badge badge-secondary badge-sm font-semibold'>
             {slide.badge}
           </span>
-          <h1 className='font-heading text-3xl font-bold leading-tight text-white'>
+          <h1 className='font-heading text-5xl font-bold leading-tight text-white max-lg:text-4xl max-md:text-3xl'>
             {slide.title}
           </h1>
         </div>
       </div>
 
-      <div className='space-y-4 p-4'>
-        <p className='text-sm text-ink-muted'>{slide.description}</p>
+      <div className='flex flex-col justify-center gap-6 p-10 max-lg:p-6 max-md:gap-4 max-md:p-4'>
+        <p className='text-lg text-ink-muted max-lg:text-base max-md:text-sm'>
+          {slide.description}
+        </p>
 
         <div className='grid grid-cols-2 gap-3'>
           <Link
             href={isLoggedIn ? '/pickup' : '/login'}
-            className='btn btn-primary'
+            className='btn btn-primary btn-lg max-lg:btn-md'
           >
             Pesan Pickup
           </Link>
           {isLoggedIn ? (
-            <Link href='/orders' className='btn btn-outline btn-primary'>
+            <Link
+              href='/orders'
+              className='btn btn-outline btn-primary btn-lg max-lg:btn-md'
+            >
               Lacak Pesanan
             </Link>
           ) : (
-            <Link href='/register' className='btn btn-outline btn-primary'>
+            <Link
+              href='/register'
+              className='btn btn-outline btn-primary btn-lg max-lg:btn-md'
+            >
               Daftar Gratis
             </Link>
           )}
