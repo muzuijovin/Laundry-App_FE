@@ -7,14 +7,14 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const SLIDES = [
   {
-    image: '/hero-laundry-1.jpg',
+    image: '/carousel-1.jpg',
     badge: 'Promo Pelanggan Baru',
     title: 'Bersih, Segar, Jemput di Pintu',
     description:
       'Pesan pickup laundry dari rumah tanpa antre. Diproses higienis oleh outlet terdekat dengan pelacakan status real-time.',
   },
   {
-    image: '/hero-laundry-2.jpg',
+    image: '/carousel-2.jpg',
     badge: 'Antar Jemput',
     title: 'Cucian Beres, Kamu Santai',
     description:
@@ -34,7 +34,7 @@ export default function HeroCarousel({ isLoggedIn }: HeroCarouselProps) {
   const next = () => setIndex((i) => (i + 1) % SLIDES.length);
 
   return (
-       <section className='grid grid-cols-2 overflow-hidden rounded-3xl border border-line bg-base-100 shadow-sm max-md:grid-cols-1 max-md:rounded-2xl'>
+    <section className='grid grid-cols-2 overflow-hidden rounded-3xl border border-line bg-base-100 shadow-sm max-md:grid-cols-1 max-md:rounded-2xl'>
       <div className='relative min-h-105 max-lg:min-h-85 max-md:min-h-56'>
         <Image
           src={slide.image}
