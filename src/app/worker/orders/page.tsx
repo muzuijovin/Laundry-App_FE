@@ -1,3 +1,16 @@
-export default function WorkerOrdersPage() {
-  return <div>WorkerOrdersPage</div>;
+"use client";
+
+import StationOrderList from "@/features/worker/components/StationOrderList";
+import { ROLES } from "@/constants/roles";
+import withAuthGuard from "@/hoc/withAuthGuard";
+
+function WorkerOrdersPage() {
+  return (
+    <main className="mx-auto w-full max-w-4xl px-4 py-6">
+      <h1 className="mb-4 font-heading text-2xl font-bold text-ink">Station Orders</h1>
+      <StationOrderList />
+    </main>
+  );
 }
+
+export default withAuthGuard(WorkerOrdersPage, [ROLES.WORKER]);
