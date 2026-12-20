@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
@@ -18,11 +19,18 @@ type StaffShellProps = {
   children: React.ReactNode;
 };
 
-function StaffHeader({ notificationHref }: Pick<StaffShellProps, "notificationHref">) {
+// logo sama dengan header homepage, tapi link nya ke halaman utama staff (menu pertama)
+function StaffHeader({ homeHref, notificationHref }: { homeHref: string; notificationHref?: string }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-white">
       <div className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between px-4">
-        <p className="font-heading text-lg font-bold text-ink">{siteConfig.name}</p>
+        <Link href={homeHref} className="flex shrink-0 items-center gap-2">
+          <Image src="/brand-logo.svg" alt="" width={36} height={36} />
+          <div className="leading-tight">
+            <p className="font-heading font-bold text-ink">{siteConfig.name}</p>
+            <p className="text-xs text-ink-muted">{siteConfig.tagline}</p>
+          </div>
+        </Link>
         {notificationHref && <NotificationBell href={notificationHref} />}
       </div>
     </header>
@@ -56,7 +64,7 @@ export default function StaffShell({ role, navItems, notificationHref, children 
 
   return (
     <>
-      {isAllowed && <StaffHeader notificationHref={notificationHref} />}
+      {isAllowed && <StaffHeader homeHref={navItems[0].href} notificationHref={notificationHref} />}
       {children}
       {isAllowed && <StaffNav navItems={navItems} />}
     </>

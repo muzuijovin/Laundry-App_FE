@@ -54,7 +54,7 @@ export default function RequestCard({ task, isDisabled, isTaking, onTake }: Requ
         <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent-text">
           {getInitials(order.customer.fullName)}
         </span>
-        <p className="min-w-0 break-words font-semibold text-ink">{order.customer.fullName}</p>
+        <p className="min-w-0 wrap-break-word font-semibold text-ink">{order.customer.fullName}</p>
       </div>
       <AddressBox order={order} />
       <div className="mt-auto flex gap-2">
