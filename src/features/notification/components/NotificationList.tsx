@@ -30,7 +30,7 @@ function NotificationItem({ item, onOpen }: { item: AppNotification; onOpen: (it
 }
 
 // daftar notifikasi user yang login; klik = tandai dibaca lalu buka halaman tujuan
-export default function NotificationList({ targetHref }: { targetHref: string }) {
+export default function NotificationList({ getTargetHref }: { getTargetHref: (item: AppNotification) => string }) {
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [isUnreadOnly, setIsUnreadOnly] = useState(false);
@@ -39,7 +39,7 @@ export default function NotificationList({ targetHref }: { targetHref: string })
 
   const openNotification = (item: AppNotification) => {
     if (!item.readAt) readNotification(item.id);
-    router.push(targetHref);
+    router.push(getTargetHref(item));
   };
   const toggleUnread = () => {
     setIsUnreadOnly(!isUnreadOnly);
@@ -48,11 +48,11 @@ export default function NotificationList({ targetHref }: { targetHref: string })
 
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex items-center gap-2 self-end text-sm text-ink-muted">
+      <label className="flex min-h-11 items-center gap-2 self-end text-sm text-ink-muted">
         <input type="checkbox" className="toggle toggle-primary toggle-sm" checked={isUnreadOnly} onChange={toggleUnread} />
         Unread only
       </label>
-      {isPending && <span className="loading loading-spinner loading-md mx-auto text-primary" />}
+      {isPending && <span role="status" aria-label="Loading notifications" className="loading loading-spinner loading-md mx-auto text-primary" />}
       {isError && <Notice tone="error">{getErrorMessage(error)}</Notice>}
       {data?.notifications.length === 0 && <p className="rounded-box border border-line bg-white p-8 text-center text-sm text-ink-muted">No notifications yet.</p>}
       {data && (

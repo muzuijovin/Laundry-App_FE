@@ -29,16 +29,19 @@ type StationOrderCardProps = {
   onStart: (process: StationProcess) => void;
 };
 
-// WAITING: ambil order, IN_PROGRESS: lanjutkan, menunggu bypass: tidak ada aksi
+// WAITING: ambil order, IN_PROGRESS: lanjutkan, menunggu bypass: tidak ada aksi.
+// di luar jam tugas (belum clock-in / sudah clock-out) keduanya nonaktif
 function CardAction({ process, isDisabled, isStarting, onStart }: StationOrderCardProps) {
   const { id, orderNumber } = process.order;
   if (process.status === "BYPASS_REQUESTED") return null;
-  if (process.status === "IN_PROGRESS") return <Link href={`/worker/orders/${id}`} aria-label={`Continue ${orderNumber}`} className="btn btn-primary min-h-11">Continue</Link>;
+  if (process.status === "IN_PROGRESS" && !isDisabled) return <Link href={`/worker/orders/${id}`} aria-label={`Continue ${orderNumber}`} className="btn btn-primary min-h-11">Continue</Link>;
+
+  const label = process.status === "IN_PROGRESS" ? "Continue" : "Process";
 
   return (
-    <button type="button" aria-label={`Process ${orderNumber}`} className="btn btn-primary min-h-11" disabled={isDisabled} onClick={() => onStart(process)}>
+    <button type="button" aria-label={`${label} ${orderNumber}`} className="btn btn-primary min-h-11" disabled={isDisabled} onClick={() => onStart(process)}>
       {isStarting && <span className="loading loading-spinner loading-sm" />}
-      Process
+      {label}
     </button>
   );
 }
@@ -51,11 +54,11 @@ export default function StationOrderCard(props: StationOrderCardProps) {
   return (
     <li className="flex min-w-0 flex-col gap-3 rounded-box border border-line bg-white p-4 shadow-sm">
       <CardHeader process={process} />
-      <p className="break-words font-semibold text-ink">{customer.fullName}</p>
+      <p className="wrap-break-word font-semibold text-ink">{customer.fullName}</p>
       <ul className="mt-auto flex flex-col gap-2 rounded-box bg-surface-muted p-3 text-sm text-ink-muted">
         <li className="flex items-start gap-2">
           <MdCheckroom aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
-          <span className="min-w-0 break-words">{items.map(({ laundryItem }) => laundryItem.name).join(", ") || "No items"}</span>
+          <span className="min-w-0 wrap-break-word">{items.map(({ laundryItem }) => laundryItem.name).join(", ") || "No items"}</span>
         </li>
         {totalWeightKg && (
           <li className="flex items-center gap-2">

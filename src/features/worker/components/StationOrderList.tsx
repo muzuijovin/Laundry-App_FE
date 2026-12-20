@@ -6,11 +6,9 @@ import { useDebounce } from "use-debounce";
 import Notice from "@/components/shared/Notice";
 import Pagination from "@/components/shared/Pagination";
 import ClockInNotice from "@/features/attendance/components/ClockInNotice";
-import { useTodayAttendance } from "@/features/attendance/hooks/useTodayAttendance";
-import { getAttendanceStatus, getErrorMessage } from "@/features/attendance/utils/attendance.util";
-import { useStartProcess } from "../hooks/useProcessOrder";
+import { getErrorMessage } from "@/features/attendance/utils/attendance.util";
 import { useStationOrders } from "../hooks/useStationOrders";
-import type { StationProcess } from "../types/worker.types";
+import { useTakeOrder } from "../hooks/useTakeOrder";
 import StationOrderCard from "./StationOrderCard";
 import StationOrderFilter, { type StationFilterValues } from "./StationOrderFilter";
 
@@ -37,32 +35,14 @@ function LoadError({ error, isRetrying, onRetry }: { error: unknown; isRetrying:
   );
 }
 
-// ambil order lalu buka halaman proses nya; tombolnya baru aktif kalau worker sedang bertugas
-function useTakeOrder() {
-  const router = useRouter();
-  const attendance = useTodayAttendance();
-  const start = useStartProcess();
-  const status = attendance.isSuccess ? getAttendanceStatus(attendance.data) : null;
-
-  const takeOrder = (process: StationProcess) =>
-    start.mutate(process.id, { onSuccess: () => router.push(`/worker/orders/${process.order.id}`) });
-
-  return {
-    takeOrder,
-    status,
-    error: start.error ?? attendance.error,
-    isDisabled: status !== "WORKING" || start.isPending,
-    startingId: start.isPending ? start.variables : null,
-  };
-}
-
 // daftar order di station & outlet worker yang login (SCRUM-48)
 export default function StationOrderList() {
+  const router = useRouter();
   const [filter, setFilter] = useState(INITIAL_FILTER);
   const [page, setPage] = useState(1);
   const [search] = useDebounce(filter.search, 400);
   const { data, isPending, error, isFetching, refetch } = useStationOrders({ ...filter, search, page, limit: PAGE_SIZE });
-  const { takeOrder, status, error: takeError, isDisabled, startingId } = useTakeOrder();
+  const { takeOrder, status, error: takeError, isDisabled, startingId } = useTakeOrder((process) => router.push(`/worker/orders/${process.order.id}`));
 
   const changeFilter = (patch: Partial<StationFilterValues>) => {
     setFilter((prev) => ({ ...prev, ...patch }));

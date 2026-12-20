@@ -11,7 +11,7 @@ const NAV_ITEMS: StaffNavItem[] = [
 
 export default function WorkerShell({ children }: { children: React.ReactNode }) {
   return (
-    <StaffShell role={ROLES.WORKER} navItems={NAV_ITEMS}>
+    <StaffShell role={ROLES.WORKER} navItems={NAV_ITEMS} notificationHref="/worker/notifications">
       {children}
     </StaffShell>
   );

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Notice from "@/components/shared/Notice";
+import ClockInNotice from "@/features/attendance/components/ClockInNotice";
+import { useTodayAttendance } from "@/features/attendance/hooks/useTodayAttendance";
+import { getAttendanceStatus } from "@/features/attendance/utils/attendance.util";
 import { useBypassRequest } from "../hooks/useBypassRequest";
 import { useCompleteProcess } from "../hooks/useProcessOrder";
 import type { ItemCount, Station, StationProcess } from "../types/worker.types";
@@ -24,11 +27,16 @@ export default function ProcessSteps({ process, onFinished }: ProcessStepsProps)
   const bypass = useBypassRequest(() => onFinished(BYPASS_MESSAGE));
   const [bypassCounts, setBypassCounts] = useState<ItemCount[] | null>(null);
   const { items } = process.order;
+  const attendance = useTodayAttendance();
+  const dutyStatus = attendance.isSuccess ? getAttendanceStatus(attendance.data) : null;
 
   const cancelBypass = () => {
     bypass.reset();
     setBypassCounts(null);
   };
+
+  // BE menolak hasil hitung di luar jam tugas, jadi form nya tidak ditampilkan dari awal
+  if (dutyStatus && dutyStatus !== "WORKING") return <ClockInNotice isDone={dutyStatus === "DONE"} attendanceHref="/worker/attendance" />;
 
   return (
     <>

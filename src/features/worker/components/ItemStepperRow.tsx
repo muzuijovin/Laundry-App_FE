@@ -21,7 +21,7 @@ export default function ItemStepperRow({ name, value, field, error, isDisabled, 
     <li className="rounded-box border border-line bg-white p-4 shadow-sm">
       <div className="flex items-center gap-3">
         <MdCheckroom aria-hidden="true" className="h-6 w-6 shrink-0 text-primary" />
-        <p className="min-w-0 flex-1 break-words font-semibold text-ink">{name}</p>
+        <p className="min-w-0 flex-1 wrap-break-word font-semibold text-ink">{name}</p>
         <div className="flex shrink-0 items-center gap-2">
           <button type="button" aria-label={`Decrease ${name}`} className={stepClass} disabled={isDisabled} onClick={() => onStep(String(Math.max(count - 1, 0)))}>
             <MdRemove aria-hidden="true" className="h-5 w-5" />

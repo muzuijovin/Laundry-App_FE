@@ -8,14 +8,17 @@ import { formatShortDate, formatTime, getErrorMessage, toTitleCase } from "@/fea
 import { useProcessDetail } from "../hooks/useProcessOrder";
 import type { StationProcess } from "../types/worker.types";
 import ProcessSteps from "./ProcessSteps";
+import StartOrderPanel from "./StartOrderPanel";
 
-const UNAVAILABLE_MESSAGE = "You can't process this order right now. It may be finished, waiting for a bypass decision, or not assigned to you.";
+const UNAVAILABLE_MESSAGE = "This order is not available. It may be finished or already taken by another worker.";
 
-// tampil setelah selesai / minta bypass, atau kalau order nya tidak sedang dikerjakan worker ini
-function ResultPanel({ message }: { message: string | null }) {
+const ON_HOLD_MESSAGE = "This order is on hold until the outlet admin decides on the bypass request.";
+
+// hasil akhir (selesai / bypass terkirim), atau alasan kenapa order nya tidak bisa dikerjakan
+function ResultPanel({ tone, message }: { tone: "success" | "info"; message: string }) {
   return (
     <div className="flex flex-col gap-4">
-      <Notice tone={message ? "success" : "info"}>{message ?? UNAVAILABLE_MESSAGE}</Notice>
+      <Notice tone={tone}>{message}</Notice>
       <Link href="/worker/orders" className="btn btn-primary btn-lg">Back to orders</Link>
     </div>
   );
@@ -27,7 +30,7 @@ function OrderSummary({ process }: { process: StationProcess }) {
     <section aria-label="Order summary" className="rounded-box border border-line bg-white p-4 shadow-sm">
       <p className="text-xs text-ink-muted">{toTitleCase(process.station)} station</p>
       <p className="break-all font-heading text-xl font-bold text-ink">{orderNumber}</p>
-      <p className="mt-1 break-words font-semibold text-ink">{customer.fullName}</p>
+      <p className="mt-1 wrap-break-word font-semibold text-ink">{customer.fullName}</p>
       <p className="text-sm text-ink-muted">
         {totalWeightKg && `${Number(totalWeightKg)} kg · `}Received {formatShortDate(process.createdAt)}, {formatTime(process.createdAt)} WIB
       </p>
@@ -41,17 +44,19 @@ export default function ProcessOrderView() {
   const { data: process, isFetching, error } = useProcessDetail(orderId);
   const [result, setResult] = useState<string | null>(null);
 
-  // process dicek duluan: kalau bypass ditolak admin, order nya bisa dikerjakan lagi walau `result` masih tersimpan
+  // IN_PROGRESS dicek duluan: kalau bypass ditolak admin, order nya bisa dikerjakan lagi walau `result` masih tersimpan
+  if (result && process?.status !== "IN_PROGRESS") return <ResultPanel tone="success" message={result} />;
   if (process) {
     return (
       <div className="flex flex-col gap-4">
         <OrderSummary process={process} />
-        <ProcessSteps key={process.id} process={process} onFinished={setResult} />
+        {process.status === "IN_PROGRESS" && <ProcessSteps process={process} onFinished={setResult} />}
+        {process.status === "WAITING" && <StartOrderPanel process={process} />}
+        {process.status === "BYPASS_REQUESTED" && <ResultPanel tone="info" message={ON_HOLD_MESSAGE} />}
       </div>
     );
   }
-  if (result) return <ResultPanel message={result} />;
   if (isFetching) return <span role="status" aria-label="Loading order" className="loading loading-spinner loading-md mx-auto block text-primary" />;
   if (error) return <Notice tone="error">{getErrorMessage(error)}</Notice>;
-  return <ResultPanel message={null} />;
+  return <ResultPanel tone="info" message={UNAVAILABLE_MESSAGE} />;
 }

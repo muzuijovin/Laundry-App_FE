@@ -20,7 +20,7 @@ function CountSummary({ items, counts }: CountSummaryProps) {
       <dl className="mt-2 flex flex-col gap-2 text-sm">
         {items.map(({ laundryItem }) => (
           <div key={laundryItem.id} className="flex justify-between gap-3">
-            <dt className="min-w-0 break-words text-ink-muted">{laundryItem.name}</dt>
+            <dt className="min-w-0 wrap-break-word text-ink-muted">{laundryItem.name}</dt>
             <dd className="shrink-0 font-semibold tabular-nums text-ink">{counts.find((count) => count.laundryItemId === laundryItem.id)?.quantity} pcs</dd>
           </div>
         ))}
