@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDebounce } from "use-debounce";
+import LoadError from "@/components/shared/LoadError";
 import Notice from "@/components/shared/Notice";
 import Pagination from "@/components/shared/Pagination";
 import ClockInNotice from "@/features/attendance/components/ClockInNotice";
@@ -22,16 +23,6 @@ function EmptyState({ isFiltered, onReset }: { isFiltered: boolean; onReset: () 
       <p>{isFiltered ? "No orders match your filters." : "No orders at your station right now. New orders will appear here automatically."}</p>
       {isFiltered && <button type="button" className="btn btn-primary" onClick={onReset}>Clear filters</button>}
     </div>
-  );
-}
-
-// gagal memuat: kasih pesan dari BE + cara coba lagi
-function LoadError({ error, isRetrying, onRetry }: { error: unknown; isRetrying: boolean; onRetry: () => void }) {
-  return (
-    <Notice tone="error">
-      <p>{getErrorMessage(error)}</p>
-      <button type="button" className="btn mt-2 min-h-11 bg-white text-danger-text" disabled={isRetrying} onClick={onRetry}>Try again</button>
-    </Notice>
   );
 }
 
