@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MdAccessTime, MdCheckroom, MdOutlineScale } from "react-icons/md";
 import { formatShortDate, formatTime, toTitleCase } from "@/features/attendance/utils/attendance.util";
 import type { StationProcess, StationProcessStatus } from "../types/worker.types";
@@ -21,8 +22,30 @@ function CardHeader({ process }: { process: StationProcess }) {
   );
 }
 
+type StationOrderCardProps = {
+  process: StationProcess;
+  isDisabled: boolean;
+  isStarting: boolean;
+  onStart: (process: StationProcess) => void;
+};
+
+// WAITING: ambil order, IN_PROGRESS: lanjutkan, menunggu bypass: tidak ada aksi
+function CardAction({ process, isDisabled, isStarting, onStart }: StationOrderCardProps) {
+  const { id, orderNumber } = process.order;
+  if (process.status === "BYPASS_REQUESTED") return null;
+  if (process.status === "IN_PROGRESS") return <Link href={`/worker/orders/${id}`} aria-label={`Continue ${orderNumber}`} className="btn btn-primary min-h-11">Continue</Link>;
+
+  return (
+    <button type="button" aria-label={`Process ${orderNumber}`} className="btn btn-primary min-h-11" disabled={isDisabled} onClick={() => onStart(process)}>
+      {isStarting && <span className="loading loading-spinner loading-sm" />}
+      Process
+    </button>
+  );
+}
+
 // satu order di station; jumlah item sengaja tidak ada karena worker wajib menghitung ulang
-export default function StationOrderCard({ process }: { process: StationProcess }) {
+export default function StationOrderCard(props: StationOrderCardProps) {
+  const { process } = props;
   const { customer, items, totalWeightKg } = process.order;
 
   return (
@@ -45,6 +68,7 @@ export default function StationOrderCard({ process }: { process: StationProcess 
           Received {formatShortDate(process.createdAt)}, {formatTime(process.createdAt)} WIB
         </li>
       </ul>
+      <CardAction {...props} />
     </li>
   );
 }

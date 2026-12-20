@@ -1,3 +1,51 @@
-export default function ItemRecountForm() {
-  return <div>ItemRecountForm</div>;
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
+import { itemRecountSchema, type ItemRecountValues } from "../schemas/item-recount.schema";
+import type { ItemCount, StationProcess } from "../types/worker.types";
+import ItemStepperRow from "./ItemStepperRow";
+import MismatchAlert from "./MismatchAlert";
+
+type ItemRecountFormProps = {
+  items: StationProcess["order"]["items"];
+  isPending: boolean;
+  error: unknown;
+  onSubmit: (items: ItemCount[]) => void;
+};
+
+const getTotal = (items: ItemRecountValues["items"]) => items.reduce((total, { quantity }) => total + (Number(quantity) || 0), 0);
+
+// input ulang jumlah item; isian tetap ada kalau BE menolak, jadi worker tinggal memperbaiki
+export default function ItemRecountForm({ items, isPending, error, onSubmit }: ItemRecountFormProps) {
+  const { register, handleSubmit, setValue, control, formState } = useForm<ItemRecountValues>({
+    resolver: zodResolver(itemRecountSchema),
+    defaultValues: { items: items.map(({ laundryItem }) => ({ laundryItemId: laundryItem.id, quantity: "" })) },
+  });
+  const counts = useWatch({ control, name: "items" });
+  const total = getTotal(counts);
+  const { errors, isSubmitted } = formState;
+
+  const submit = handleSubmit((values) =>
+    onSubmit(values.items.map(({ laundryItemId, quantity }) => ({ laundryItemId, quantity: Number(quantity) }))),
+  );
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-bold text-ink">Items</h2>
+        <p aria-live="polite" className="rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-text">Counted: {total} pcs</p>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {items.map(({ laundryItem }, index) => (
+          <ItemStepperRow key={laundryItem.id} name={laundryItem.name} value={counts[index].quantity} field={register(`items.${index}.quantity`)} error={errors.items?.[index]?.quantity?.message} isDisabled={isPending} onStep={(value) => setValue(`items.${index}.quantity`, value, { shouldValidate: isSubmitted })} />
+        ))}
+      </ul>
+      {!!error && <MismatchAlert error={error} />}
+      <button type="submit" className="btn btn-primary btn-lg" disabled={isPending}>
+        {isPending && <span className="loading loading-spinner loading-sm" />}
+        Check &amp; Finish ({total} pcs)
+      </button>
+    </form>
+  );
 }
