@@ -12,12 +12,15 @@ type ItemRecountFormProps = {
   isPending: boolean;
   error: unknown;
   onSubmit: (items: ItemCount[]) => void;
+  onRequestBypass: (items: ItemCount[]) => void;
 };
+
+const toCounts = ({ items }: ItemRecountValues): ItemCount[] => items.map(({ laundryItemId, quantity }) => ({ laundryItemId, quantity: Number(quantity) }));
 
 const getTotal = (items: ItemRecountValues["items"]) => items.reduce((total, { quantity }) => total + (Number(quantity) || 0), 0);
 
 // input ulang jumlah item; isian tetap ada kalau BE menolak, jadi worker tinggal memperbaiki
-export default function ItemRecountForm({ items, isPending, error, onSubmit }: ItemRecountFormProps) {
+export default function ItemRecountForm({ items, isPending, error, onSubmit, onRequestBypass }: ItemRecountFormProps) {
   const { register, handleSubmit, setValue, control, formState } = useForm<ItemRecountValues>({
     resolver: zodResolver(itemRecountSchema),
     defaultValues: { items: items.map(({ laundryItem }) => ({ laundryItemId: laundryItem.id, quantity: "" })) },
@@ -26,12 +29,8 @@ export default function ItemRecountForm({ items, isPending, error, onSubmit }: I
   const total = getTotal(counts);
   const { errors, isSubmitted } = formState;
 
-  const submit = handleSubmit((values) =>
-    onSubmit(values.items.map(({ laundryItemId, quantity }) => ({ laundryItemId, quantity: Number(quantity) }))),
-  );
-
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit((values) => onSubmit(toCounts(values)))} noValidate className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-bold text-ink">Items</h2>
         <p aria-live="polite" className="rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-text">Counted: {total} pcs</p>
@@ -41,7 +40,7 @@ export default function ItemRecountForm({ items, isPending, error, onSubmit }: I
           <ItemStepperRow key={laundryItem.id} name={laundryItem.name} value={counts[index].quantity} field={register(`items.${index}.quantity`)} error={errors.items?.[index]?.quantity?.message} isDisabled={isPending} onStep={(value) => setValue(`items.${index}.quantity`, value, { shouldValidate: isSubmitted })} />
         ))}
       </ul>
-      {!!error && <MismatchAlert error={error} />}
+      {!!error && <MismatchAlert error={error} isDisabled={isPending} onRequestBypass={handleSubmit((values) => onRequestBypass(toCounts(values)))} />}
       <button type="submit" className="btn btn-primary btn-lg" disabled={isPending}>
         {isPending && <span className="loading loading-spinner loading-sm" />}
         Check &amp; Finish ({total} pcs)

@@ -5,21 +5,17 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import Notice from "@/components/shared/Notice";
 import { formatShortDate, formatTime, getErrorMessage, toTitleCase } from "@/features/attendance/utils/attendance.util";
-import { useCompleteProcess, useProcessDetail } from "../hooks/useProcessOrder";
-import type { ItemCount, Station, StationProcess } from "../types/worker.types";
-import ItemRecountForm from "./ItemRecountForm";
+import { useProcessDetail } from "../hooks/useProcessOrder";
+import type { StationProcess } from "../types/worker.types";
+import ProcessSteps from "./ProcessSteps";
 
-const DONE_MESSAGE: Record<Station, string> = {
-  WASHING: "Washing completed. The order has moved to the ironing station.",
-  IRONING: "Ironing completed. The order has moved to the packing station.",
-  PACKING: "Packing completed. The order has left your station.",
-};
+const UNAVAILABLE_MESSAGE = "You can't process this order right now. It may be finished, waiting for a bypass decision, or not assigned to you.";
 
-// tampil setelah selesai, atau kalau order nya bukan / tidak lagi dikerjakan worker ini
-function ResultPanel({ tone, message }: { tone: "success" | "info"; message: string }) {
+// tampil setelah selesai / minta bypass, atau kalau order nya tidak sedang dikerjakan worker ini
+function ResultPanel({ message }: { message: string | null }) {
   return (
     <div className="flex flex-col gap-4">
-      <Notice tone={tone}>{message}</Notice>
+      <Notice tone={message ? "success" : "info"}>{message ?? UNAVAILABLE_MESSAGE}</Notice>
       <Link href="/worker/orders" className="btn btn-primary btn-lg">Back to orders</Link>
     </div>
   );
@@ -39,30 +35,23 @@ function OrderSummary({ process }: { process: StationProcess }) {
   );
 }
 
-// proses satu order di station: hitung ulang item, lalu pindah ke station berikutnya (SCRUM-49)
+// proses satu order di station: hitung ulang item, lalu pindah station atau minta bypass (SCRUM-49, SCRUM-50)
 export default function ProcessOrderView() {
   const { orderId } = useParams<{ orderId: string }>();
-  const { data: process, isPending, error } = useProcessDetail(orderId);
-  const complete = useCompleteProcess();
-  // disimpan sendiri karena order yang selesai hilang dari daftar IN_PROGRESS
-  const [finishedStation, setFinishedStation] = useState<Station | null>(null);
+  const { data: process, isFetching, error } = useProcessDetail(orderId);
+  const [result, setResult] = useState<string | null>(null);
 
-  if (finishedStation) return <ResultPanel tone="success" message={DONE_MESSAGE[finishedStation]} />;
-  if (isPending) return <span role="status" aria-label="Loading order" className="loading loading-spinner loading-md mx-auto block text-primary" />;
-  if (error && !process) return <Notice tone="error">{getErrorMessage(error)}</Notice>;
-  if (!process) return <ResultPanel tone="info" message="This order is not in progress or not assigned to you." />;
-
-  const finish = (items: ItemCount[]) =>
-    complete.mutate({ processId: process.id, items }, { onSuccess: () => setFinishedStation(process.station) });
-
-  return (
-    <div className="flex flex-col gap-4">
-      <OrderSummary process={process} />
-      <Notice tone="info">
-        <p className="font-semibold">Count every item yourself</p>
-        <p>The recorded quantity is hidden on purpose. Enter what you actually have, and 0 if an item is missing.</p>
-      </Notice>
-      <ItemRecountForm key={process.id} items={process.order.items} isPending={complete.isPending} error={complete.error} onSubmit={finish} />
-    </div>
-  );
+  // process dicek duluan: kalau bypass ditolak admin, order nya bisa dikerjakan lagi walau `result` masih tersimpan
+  if (process) {
+    return (
+      <div className="flex flex-col gap-4">
+        <OrderSummary process={process} />
+        <ProcessSteps key={process.id} process={process} onFinished={setResult} />
+      </div>
+    );
+  }
+  if (result) return <ResultPanel message={result} />;
+  if (isFetching) return <span role="status" aria-label="Loading order" className="loading loading-spinner loading-md mx-auto block text-primary" />;
+  if (error) return <Notice tone="error">{getErrorMessage(error)}</Notice>;
+  return <ResultPanel message={null} />;
 }

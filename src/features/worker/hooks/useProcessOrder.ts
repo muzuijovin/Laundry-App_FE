@@ -12,6 +12,8 @@ export function useProcessDetail(orderId: string) {
   return useQuery({
     queryKey: IN_PROGRESS_KEY,
     queryFn: () => GetStationProcesses({ page: 1, limit: 100, status: "IN_PROGRESS", sortBy: "createdAt", order: "asc" }),
+    // selalu dicek ulang saat halaman dibuka: status bisa berubah karena keputusan bypass admin
+    staleTime: 0,
     select: ({ processes }) => processes.find((process) => process.order.id === orderId) ?? null,
   });
 }
@@ -28,11 +30,15 @@ export function useStartProcess() {
 }
 
 // selesai di station ini, order pindah ke station berikutnya
-export function useCompleteProcess() {
+export function useCompleteProcess(onFinished: () => void) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: PatchCompleteProcess,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["station-processes"] }),
+    onSuccess: () => {
+      // sebelum refetch: form nya dilepas begitu order hilang dari daftar IN_PROGRESS
+      onFinished();
+      return queryClient.invalidateQueries({ queryKey: ["station-processes"] });
+    },
   });
 }
