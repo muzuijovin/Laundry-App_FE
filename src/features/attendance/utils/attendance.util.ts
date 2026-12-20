@@ -84,8 +84,14 @@ export function getWorkedMinutes(attendance: Attendance, now: number | null) {
   return minutesBetween(start, Math.min(end, requiredEnd));
 }
 
-// sisa menit sebelum jam wajib selesai; > 0 berarti clock-out sekarang = early checkout
-export function getMinutesUntilRequiredEnd(attendance: Attendance | null | undefined) {
-  if (!attendance?.requiredEndAt) return 0;
-  return Math.max(0, Math.ceil((new Date(attendance.requiredEndAt).getTime() - Date.now()) / 60000));
+// total menit yang wajib dikerjakan (durasi shift), null untuk absensi lama tanpa shift
+export function getRequiredMinutes({ workStartAt, requiredEndAt }: Attendance) {
+  if (!workStartAt || !requiredEndAt) return null;
+  return minutesBetween(workStartAt, Date.parse(requiredEndAt));
+}
+
+// sisa menit sebelum jam wajib selesai, dibulatkan ke bawah seperti BE; > 0 berarti clock-out sekarang = early checkout
+export function getMinutesUntilRequiredEnd({ requiredEndAt }: Attendance, now: number) {
+  if (!requiredEndAt) return 0;
+  return Math.max(0, Math.floor((Date.parse(requiredEndAt) - now) / 60000));
 }
