@@ -1,20 +1,15 @@
 "use client";
 
+import { useRef } from "react";
 import { MdErrorOutline, MdInfoOutline } from "react-icons/md";
 import { useClockInOut } from "../hooks/useClockInOut";
 import { useTodayAttendance } from "../hooks/useTodayAttendance";
-import type { Attendance } from "../types/attendance.types";
-import {
-  formatMinutes,
-  formatTime,
-  getAttendanceStatus,
-  getErrorMessage,
-  getMinutesUntilRequiredEnd,
-} from "../utils/attendance.util";
+import { getAttendanceStatus, getErrorMessage } from "../utils/attendance.util";
 import AttendanceButton from "./AttendanceButton";
 import AttendanceStatusTabs from "./AttendanceStatusTabs";
 import AttendanceSummary from "./AttendanceSummary";
 import ClockCard from "./ClockCard";
+import ClockOutDialog from "./ClockOutDialog";
 
 const cardClass = "rounded-box border border-line bg-white p-5 shadow-sm";
 
@@ -44,19 +39,14 @@ function Notice({
   );
 }
 
-// clock-out tidak bisa dibatalkan, jadi minta konfirmasi dulu; peringatkan kalau belum jam wajib selesai
-function confirmClockOut(attendance: Attendance | null | undefined) {
-  const earlyMinutes = getMinutesUntilRequiredEnd(attendance);
-  if (!earlyMinutes || !attendance?.requiredEndAt) return window.confirm("Clock out now? You can't clock in again today.");
-  const endAt = formatTime(attendance.requiredEndAt);
-  return window.confirm(`Your shift ends at ${endAt}. Clocking out now will be recorded as early checkout (${formatMinutes(earlyMinutes)}). Continue?`);
-}
-
 // halaman absensi harian driver & worker (SCRUM-22, SCRUM-23)
 export default function AttendanceView() {
   const { data: attendance, isPending, isError, error } = useTodayAttendance();
   const mutation = useClockInOut();
   const status = getAttendanceStatus(attendance);
+  // clock-out tidak bisa dibatalkan, jadi dikonfirmasi dulu lewat modal
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeDialog = () => dialogRef.current?.close();
 
   if (isPending)
     return (
@@ -78,13 +68,21 @@ export default function AttendanceView() {
           status={status}
           isPending={mutation.isPending}
           onClockIn={() => mutation.mutate("in")}
-          onClockOut={() => confirmClockOut(attendance) && mutation.mutate("out")}
+          onClockOut={() => dialogRef.current?.showModal()}
         />
         {mutation.isError && (
           <Notice tone="error">{getErrorMessage(mutation.error)}</Notice>
         )}
       </section>
       <AttendanceSummary attendance={attendance ?? null} />
+      {attendance && (
+        <ClockOutDialog
+          ref={dialogRef}
+          attendance={attendance}
+          isPending={mutation.isPending}
+          onConfirm={() => mutation.mutate("out", { onSettled: closeDialog })}
+        />
+      )}
     </div>
   );
 }
