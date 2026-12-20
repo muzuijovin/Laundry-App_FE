@@ -37,3 +37,6 @@ export type StationProcessesQuery = {
   sortBy: "createdAt" | "orderNumber";
   order: "asc" | "desc";
 };
+
+// hasil hitung ulang worker per item, 0 = item nya tidak ada
+export type ItemCount = { laundryItemId: string; quantity: number };
