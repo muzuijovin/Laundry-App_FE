@@ -44,3 +44,9 @@ export type DriverTasksQuery = {
   sortBy: "createdAt" | "scheduledPickupAt";
   order: "asc" | "desc";
 };
+
+// riwayat tugas yang sudah selesai; tanggal dicocokkan dengan tanggal selesai (WIB)
+export type DriverHistoryQuery = Pick<DriverTasksQuery, "page" | "limit" | "type" | "search" | "order"> & {
+  startDate?: string;
+  endDate?: string;
+};

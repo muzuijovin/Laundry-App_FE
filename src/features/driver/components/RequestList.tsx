@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDebounce } from "use-debounce";
 import Notice from "@/components/shared/Notice";
 import Pagination from "@/components/shared/Pagination";
+import ClockInNotice from "@/features/attendance/components/ClockInNotice";
 import { useTodayAttendance } from "@/features/attendance/hooks/useTodayAttendance";
 import { getAttendanceStatus, getErrorMessage } from "@/features/attendance/utils/attendance.util";
 import { useActiveOrder } from "../hooks/useActiveOrder";
@@ -17,16 +17,6 @@ import RequestFilter, { type RequestFilterValues } from "./RequestFilter";
 
 const PAGE_SIZE = 10;
 const INITIAL_FILTER: RequestFilterValues = { search: "", sortBy: "createdAt", order: "asc" };
-
-// BE menolak ambil order kalau belum clock-in / sudah clock-out, jadi kasih tahu dari awal
-function AttendanceNotice({ isDone }: { isDone: boolean }) {
-  if (isDone) return <Notice tone="info">You have clocked out today, so you can&apos;t take more orders.</Notice>;
-  return (
-    <Notice tone="info">
-      You must clock in before taking an order. <Link href="/driver/attendance" className="font-semibold underline">Go to attendance</Link>
-    </Notice>
-  );
-}
 
 // syarat boleh ambil order: kedua data sudah terbaca, sedang bertugas & tidak punya order aktif
 function useTakeEligibility() {
@@ -58,7 +48,7 @@ export default function RequestList() {
   return (
     <div className="flex flex-col gap-4">
       {activeTask && <ActiveOrderBanner orderNumber={activeTask.order.orderNumber} />}
-      {!activeTask && status && status !== "WORKING" && <AttendanceNotice isDone={status === "DONE"} />}
+      {!activeTask && status && status !== "WORKING" && <ClockInNotice isDone={status === "DONE"} attendanceHref="/driver/attendance" />}
       <RequestFilter value={filter} onChange={changeFilter} />
       {shownError && <Notice tone="error">{getErrorMessage(shownError)}</Notice>}
       {isPending && <span className="loading loading-spinner loading-md mx-auto text-primary" />}
