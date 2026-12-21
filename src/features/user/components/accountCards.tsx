@@ -5,7 +5,7 @@ import { FaMotorcycle } from 'react-icons/fa6';
 import { FaDatabase } from 'react-icons/fa';
 import useGetCountedUsers from '@/hooks/users/useGetCountedUsers';
 
-export default function AccountCards() {
+export default function AccountCards({ role }: { role: string }) {
   const { data: user } = useGetCountedUsers();
 
   const cards = [
@@ -20,9 +20,14 @@ export default function AccountCards() {
     { title: 'Driver', icon: <FaMotorcycle />, count: user?.byRole?.DRIVER },
   ];
 
+  const visibleCard =
+    role === 'OUTLET_ADMIN'
+      ? cards.filter((c) => c.title !== 'Customer')
+      : cards;
+
   return (
     <>
-      {cards.map((card) => (
+      {visibleCard.map((card) => (
         <div key={card.title} className="w-55 p-4 bg-accent-soft rounded-xl">
           <div className="flex justify-between items-center">
             <h1>{card.title}</h1>
