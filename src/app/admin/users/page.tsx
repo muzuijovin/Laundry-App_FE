@@ -20,15 +20,21 @@ import Link from 'next/link';
 import DeleteUserDialog from '@/features/user/components/deleteUserDialog';
 import withAuthGuard from '@/hoc/withAuthGuard';
 import { ROLES } from '@/constants/roles';
+import { useAuthStore } from '@/stores/auth.store';
 
 function AdminUsersPage() {
+  const { role } = useAuthStore();
   const [filter, setFilter] = useState<UserFilter>({ page: 1, limit: 10 });
   const resetFilter: UserFilter = { page: 1, limit: 10 };
-  const { data: outlet = [] } = useGetOutlets();
-  const { data, isPending, isError } = useGetUsers(filter);
+  const { data: outlet = [] } = useGetOutlets(role === ROLES.SUPER_ADMIN);
+  const { data, isPending } = useGetUsers(filter);
 
   const users = data?.data ?? [];
   const meta = data?.meta;
+  const visibleRoleOptions =
+    role === ROLES.OUTLET_ADMIN
+      ? roleOptions.filter((r) => r.value !== 'CUSTOMER')
+      : roleOptions;
 
   const changeSort = (value: string) => {
     const [sortBy, order] = value.split(':');
@@ -90,15 +96,16 @@ function AdminUsersPage() {
       </div>
       <h1 className="lg:text-[28px] font-bold">Daftar Pengguna</h1>
       <p>
-        Kelola akun staf outlet, pekerja operasional, driver, dan pelanggan
-        secara terpusat dalam satu konsol.
+        {role === ROLES.SUPER_ADMIN
+          ? 'Kelola akun pelanggan dan staf di semua outlet, mulai dari Outlet Admin, Worker, hingga Driver.'
+          : 'Lihat daftar staf yang bertugas di outlet kamu, beserta role dan station masing-masing.'}
       </p>
       <div className="mt-5 flex justify-between">
-        <AccountCards />
+        <AccountCards role={role} />
       </div>
       <div className="mt-5 w-full h-fit p-3 bg-white border rounded-t-xl">
         <div className="flex items-center gap-3">
-          {roleOptions.map((r) => (
+          {visibleRoleOptions.map((r) => (
             <button
               value={r.value}
               key={r.label}
@@ -113,7 +120,7 @@ function AdminUsersPage() {
       <div className="flex justify-between w-full h-fit p-3 bg-accent-soft">
         <div className="flex gap-3">
           <select
-            className="select w-60"
+            className={`select w-60 ${role === 'OUTLET_ADMIN' ? 'hidden' : ''}`}
             disabled={filter.role === 'CUSTOMER' || filter.role === undefined}
             value={filter.outletId ?? ''}
             onChange={(e) => changeOutlet(e.target.value)}
@@ -166,20 +173,23 @@ function AdminUsersPage() {
               <th>Outlet</th>
               <th>Terdaftar</th>
               <th>Terverifikasi</th>
-              <th>Tindakan</th>
+              {role === 'SUPER_ADMIN' && <th>Tindakan</th>}
             </tr>
           </thead>
           <tbody>
             {!isPending && users.length === 0 && (
               <tr>
-                <td colSpan={9} className="font-semibold text-center">
+                <td
+                  colSpan={role === 'SUPER_ADMIN' ? 9 : 8}
+                  className="font-semibold text-center"
+                >
                   Tidak ada data
                 </td>
               </tr>
             )}
             {users?.map((u, i) => (
               <tr key={u.id}>
-                <th>{i + 1}</th>
+                <th>{(filter.page - 1) * (filter.limit ?? 10) + i + 1}</th>
                 <td>
                   <div className="flex gap-2">
                     <div className="avatar">
@@ -215,23 +225,23 @@ function AdminUsersPage() {
                     <IoCloseCircleSharp className="text-red-500" />
                   )}
                 </td>
-                <td>
-                  {u.role !== 'SUPER_ADMIN' && (
-                    <div className="flex justify-center items-center gap-2 text-xs">
-                      <Link
-                        className="bg-green-500 text-white px-2 py-1 rounded-sm glass"
-                        href={
-                          u.role === 'CUSTOMER'
-                            ? `/admin/users/${u.id}/edit`
-                            : `/admin/employees/${u.employee?.id}/edit`
-                        }
-                      >
-                        Edit
-                      </Link>
-                      <DeleteUserDialog userId={u.id} fullName={u.fullName} />
-                    </div>
-                  )}
-                </td>
+                {role === 'SUPER_ADMIN' && (
+                  <td>
+                    {u.role !== 'CUSTOMER' ? (
+                      <div className="flex justify-center items-center gap-2 text-xs">
+                        <Link
+                          className="bg-green-500 text-white px-2 py-1 rounded-sm glass"
+                          href={`/admin/employees/${u.employee?.id}/edit`}
+                        >
+                          Edit
+                        </Link>
+                        <DeleteUserDialog userId={u.id} fullName={u.fullName} />
+                      </div>
+                    ) : (
+                      <p className="text-center">-</p>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
