@@ -8,7 +8,7 @@ const TYPE_TABS: { label: string; type?: DriverTaskType }[] = [
 
 type TaskTypeTabsProps = { value?: DriverTaskType; onChange: (type?: DriverTaskType) => void };
 
-// filter jenis tugas, dipakai di daftar request & riwayat
+// filter jenis tugas (All / Pickup / Delivery) di riwayat tugas driver
 export default function TaskTypeTabs({ value, onChange }: TaskTypeTabsProps) {
   return (
     <div role="group" aria-label="Filter by type" className="grid grid-cols-3 gap-2">
