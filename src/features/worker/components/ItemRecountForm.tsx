@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { MdArrowForward, MdInventory2 } from "react-icons/md";
 import { itemRecountSchema, type ItemRecountValues } from "../schemas/item-recount.schema";
 import type { ItemCount, StationProcess } from "../types/worker.types";
 import ItemStepperRow from "./ItemStepperRow";
@@ -32,8 +33,10 @@ export default function ItemRecountForm({ items, isPending, error, onSubmit, onR
   return (
     <form onSubmit={handleSubmit((values) => onSubmit(toCounts(values)))} noValidate className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-ink">Items</h2>
-        <p aria-live="polite" className="rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-text">Counted: {total} pcs</p>
+        <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-ink">
+          <MdInventory2 aria-hidden="true" className="h-5 w-5 text-primary" /> Item List
+        </h2>
+        <p aria-live="polite" className="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-content">Counted: {total} pcs</p>
       </div>
       <ul className="flex flex-col gap-3">
         {items.map(({ laundryItem }, index) => (
@@ -43,7 +46,8 @@ export default function ItemRecountForm({ items, isPending, error, onSubmit, onR
       {!!error && <MismatchAlert error={error} isDisabled={isPending} onRequestBypass={handleSubmit((values) => onRequestBypass(toCounts(values)))} />}
       <button type="submit" className="btn btn-primary btn-lg" disabled={isPending}>
         {isPending && <span className="loading loading-spinner loading-sm" />}
-        Check &amp; Finish ({total} pcs)
+        Check &amp; Finish ({total} {total === 1 ? "item" : "items"})
+        {!isPending && <MdArrowForward aria-hidden="true" className="h-5 w-5" />}
       </button>
     </form>
   );
