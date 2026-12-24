@@ -8,6 +8,7 @@ import { siteConfig } from "@/config/site.config";
 import type { Role } from "@/constants/roles";
 import NotificationBell from "@/features/notification/components/NotificationBell";
 import { useAuthStore } from "@/stores/auth.store";
+import StaffAccountMenu from "./StaffAccountMenu";
 
 export type StaffNavItem = { href: string; label: string; Icon: IconType };
 
@@ -31,7 +32,10 @@ function StaffHeader({ homeHref, notificationHref }: { homeHref: string; notific
             <p className="text-xs text-ink-muted">{siteConfig.tagline}</p>
           </div>
         </Link>
-        {notificationHref && <NotificationBell href={notificationHref} />}
+        <div className="flex items-center gap-3">
+          {notificationHref && <NotificationBell href={notificationHref} />}
+          <StaffAccountMenu />
+        </div>
       </div>
     </header>
   );
