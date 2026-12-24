@@ -95,3 +95,22 @@ export function getMinutesUntilRequiredEnd({ requiredEndAt }: Attendance, now: n
   if (!requiredEndAt) return 0;
   return Math.max(0, Math.floor((Date.parse(requiredEndAt) - now) / 60000));
 }
+
+// menit telat kalau clock-in sekarang, dibanding jam mulai shift hari ini ("HH:mm" WIB)
+export function getLateMinutesNow(startTime: string, now: number) {
+  const shiftStart = Date.parse(`${getWibDateKey()}T${startTime}:00+07:00`);
+  return Math.max(0, Math.floor((now - shiftStart) / 60000));
+}
+
+// "December 2026"
+export function formatMonthYear(value: number) {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, month: "long", year: "numeric" }).format(new Date(value));
+}
+
+// label hari di riwayat singkat: "Today", "Yesterday · Sun, 23 Dec", atau "Sat, 22 Dec"
+export function formatLogDay(attendanceDate: string) {
+  const dateKey = attendanceDate.slice(0, 10);
+  if (dateKey === getWibDateKey()) return "Today";
+  const label = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, weekday: "short", day: "numeric", month: "short" }).format(new Date(attendanceDate));
+  return dateKey === getWibDateKey(1) ? `Yesterday · ${label}` : label;
+}

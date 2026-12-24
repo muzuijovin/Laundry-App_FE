@@ -78,3 +78,12 @@ export type AttendanceReportQuery = AttendanceLogQuery & {
   status?: PunctualityStatus;
   outletId?: string;
 };
+
+// ringkasan halaman absensi (GET /attendances/me/summary); jam shift "HH:mm" WIB, null kalau belum diatur admin
+export type AttendanceSummaryData = {
+  station: "WASHING" | "IRONING" | "PACKING" | null;
+  outlet: { id: string; name: string } | null;
+  shift: { name: string; startTime: string; endTime: string } | null;
+  // rekap bulan ini (WIB), menit kerja yang dihitung tanpa lembur
+  month: { presentDays: number; lateDays: number; workMinutes: number };
+};
