@@ -40,3 +40,25 @@ export type StationProcessesQuery = {
 
 // hasil hitung ulang worker per item, 0 = item nya tidak ada
 export type ItemCount = { laundryItemId: string; quantity: number };
+
+// job yang sudah diselesaikan worker (GET /station-processes/history), jumlah hasil hitung ikut dikirim
+export type JobHistoryItem = Omit<StationProcess, "status"> & {
+  status: "DONE";
+  completedAt: string | null;
+  items: { quantity: number; laundryItem: { id: string; name: string } }[];
+};
+
+export type JobHistoryResponse = ApiResponse<JobHistoryItem[]> & {
+  meta: { page: number; totalPage: number; limit: number; totalStationProcesses: number };
+};
+
+// riwayat job; tanggal dicocokkan dengan tanggal selesai (WIB), urut berdasarkan waktu selesai
+export type JobHistoryQuery = {
+  page: number;
+  limit: number;
+  station?: Station;
+  search?: string;
+  startDate?: string;
+  endDate?: string;
+  order: "asc" | "desc";
+};
