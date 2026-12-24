@@ -1,6 +1,5 @@
 "use client";
 
-import { isAxiosError } from "axios";
 import { useState } from "react";
 import { MdOutlineFactCheck } from "react-icons/md";
 import ClockInNotice from "@/features/attendance/components/ClockInNotice";
@@ -9,7 +8,9 @@ import { getAttendanceStatus } from "@/features/attendance/utils/attendance.util
 import { useBypassRequest } from "../hooks/useBypassRequest";
 import { useCompleteProcess } from "../hooks/useProcessOrder";
 import type { ItemCount, Station, StationProcess } from "../types/worker.types";
+import { getMismatchedItemNames, isMismatchError } from "../utils/process.util";
 import BypassRequestForm from "./BypassRequestForm";
+import BypassStageTabs from "./BypassStageTabs";
 import ItemRecountForm from "./ItemRecountForm";
 import ProcessStatusTabs from "./ProcessStatusTabs";
 
@@ -46,8 +47,7 @@ export default function ProcessSteps({ process, onFinished }: ProcessStepsProps)
   const { items } = process.order;
   const attendance = useTodayAttendance();
   const dutyStatus = attendance.isSuccess ? getAttendanceStatus(attendance.data) : null;
-  // 422 = jumlah tidak cocok dengan station sebelumnya
-  const isMismatch = !!bypassCounts || (isAxiosError(complete.error) && complete.error.response?.status === 422);
+  const isMismatch = !!bypassCounts || isMismatchError(complete.error);
 
   const cancelBypass = () => {
     bypass.reset();
@@ -59,13 +59,13 @@ export default function ProcessSteps({ process, onFinished }: ProcessStepsProps)
 
   return (
     <>
-      <ProcessStatusTabs active={isMismatch ? "MISMATCH" : "COUNT"} />
+      {bypassCounts ? <BypassStageTabs active="FORM" /> : <ProcessStatusTabs active={isMismatch ? "MISMATCH" : "COUNT"} />}
       {/* tetap terpasang saat disembunyikan, supaya isian tidak hilang kalau bypass dibatalkan */}
       <div className={bypassCounts ? "hidden" : "flex flex-col gap-4"}>
         <BlindRecountNotice />
         <ItemRecountForm items={items} isPending={complete.isPending} error={complete.error} onSubmit={(counts) => complete.mutate({ processId: process.id, items: counts })} onRequestBypass={setBypassCounts} />
       </div>
-      {bypassCounts && <BypassRequestForm items={items} counts={bypassCounts} isPending={bypass.isPending} error={bypass.error} onSubmit={(reason) => bypass.mutate({ processId: process.id, reason, items: bypassCounts })} onCancel={cancelBypass} />}
+      {bypassCounts && <BypassRequestForm items={items} counts={bypassCounts} mismatchedNames={getMismatchedItemNames(complete.error)} isPending={bypass.isPending} error={bypass.error} onSubmit={(reason) => bypass.mutate({ processId: process.id, reason, items: bypassCounts })} onCancel={cancelBypass} />}
     </>
   );
 }

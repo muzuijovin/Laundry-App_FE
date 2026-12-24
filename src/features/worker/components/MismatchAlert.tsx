@@ -1,12 +1,12 @@
-import { isAxiosError } from "axios";
 import Notice from "@/components/shared/Notice";
 import { getErrorMessage } from "@/features/attendance/utils/attendance.util";
+import { isMismatchError } from "../utils/process.util";
 
 type MismatchAlertProps = { error: unknown; isDisabled: boolean; onRequestBypass: () => void };
 
 // gagal menyelesaikan order. 422 = jumlah tidak cocok, BE menyebut nama item nya saja (bukan jumlah yang benar)
 export default function MismatchAlert({ error, isDisabled, onRequestBypass }: MismatchAlertProps) {
-  const isMismatch = isAxiosError(error) && error.response?.status === 422;
+  const isMismatch = isMismatchError(error);
 
   return (
     <Notice tone="error">

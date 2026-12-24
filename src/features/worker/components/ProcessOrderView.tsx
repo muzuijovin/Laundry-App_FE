@@ -6,6 +6,7 @@ import { useState } from "react";
 import Notice from "@/components/shared/Notice";
 import { getErrorMessage } from "@/features/attendance/utils/attendance.util";
 import { useProcessDetail } from "../hooks/useProcessOrder";
+import BypassStageTabs from "./BypassStageTabs";
 import ProcessOrderSummary from "./ProcessOrderSummary";
 import ProcessStatusTabs from "./ProcessStatusTabs";
 import ProcessSteps from "./ProcessSteps";
@@ -40,7 +41,12 @@ export default function ProcessOrderView() {
         <ProcessOrderSummary process={process} />
         {process.status === "IN_PROGRESS" && <ProcessSteps process={process} onFinished={setResult} />}
         {process.status === "WAITING" && <StartOrderPanel process={process} />}
-        {process.status === "BYPASS_REQUESTED" && <ResultPanel tone="info" message={ON_HOLD_MESSAGE} />}
+        {process.status === "BYPASS_REQUESTED" && (
+          <>
+            <BypassStageTabs active="WAITING" />
+            <ResultPanel tone="info" message={ON_HOLD_MESSAGE} />
+          </>
+        )}
       </div>
     );
   }
