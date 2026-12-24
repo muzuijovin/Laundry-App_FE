@@ -1,15 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import PatchAcceptPickup from "@/api/driver-tasks/patchAcceptPickup";
-import PatchCompletePickup from "@/api/driver-tasks/patchCompletePickup";
+import PatchAcceptTask from "@/api/driver-tasks/patchAcceptTask";
+import PatchCompleteTask from "@/api/driver-tasks/patchCompleteTask";
 import { ACTIVE_TASK_KEY } from "./useActiveOrder";
 import { DRIVER_REQUESTS_KEY } from "./useDriverRequests";
 
-// ambil request pickup, hasilnya langsung jadi tugas aktif
-export function useAcceptPickup() {
+// ambil request pickup / delivery, hasilnya langsung jadi tugas aktif
+export function useAcceptTask() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: PatchAcceptPickup,
+    mutationFn: PatchAcceptTask,
     onSuccess: (task) => queryClient.setQueryData(ACTIVE_TASK_KEY, task),
     // gagal karena keduluan driver lain / masih punya tugas: ambil ulang data terbaru
     onError: () => queryClient.invalidateQueries({ queryKey: ACTIVE_TASK_KEY }),
@@ -17,12 +17,12 @@ export function useAcceptPickup() {
   });
 }
 
-// laundry sampai di outlet, driver bebas ambil tugas lagi
-export function useCompletePickup() {
+// tugas selesai (sampai di outlet / customer), driver bebas ambil tugas lagi
+export function useCompleteTask() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: PatchCompletePickup,
+    mutationFn: PatchCompleteTask,
     onSuccess: () => queryClient.setQueryData(ACTIVE_TASK_KEY, null),
   });
 }

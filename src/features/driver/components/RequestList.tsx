@@ -10,7 +10,7 @@ import { useTodayAttendance } from "@/features/attendance/hooks/useTodayAttendan
 import { getAttendanceStatus, getErrorMessage } from "@/features/attendance/utils/attendance.util";
 import { useActiveOrder } from "../hooks/useActiveOrder";
 import { useDriverRequests } from "../hooks/useDriverRequests";
-import { useAcceptPickup } from "../hooks/usePickupActions";
+import { useAcceptTask } from "../hooks/useTaskActions";
 import ActiveOrderBanner from "./ActiveOrderBanner";
 import RequestCard from "./RequestCard";
 import RequestFilter, { type RequestFilterValues } from "./RequestFilter";
@@ -36,7 +36,7 @@ export default function RequestList() {
   const [search] = useDebounce(filter.search, 400);
   const { data, isPending, error, isFetching } = useDriverRequests({ ...filter, search, page, limit: PAGE_SIZE });
   const { activeTask, status, canTake, error: eligibilityError } = useTakeEligibility();
-  const accept = useAcceptPickup();
+  const accept = useAcceptTask();
   const shownError = accept.error ?? error ?? eligibilityError;
 
   const changeFilter = (patch: Partial<RequestFilterValues>) => {
