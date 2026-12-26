@@ -10,8 +10,11 @@ export function useClockInOut() {
   return useMutation({
     mutationFn: (mode: "in" | "out") =>
       mode === "in" ? PostClockIn() : PatchClockOut(),
-    // hasil clock-in/out langsung jadi data "today", tanpa fetch ulang
-    onSuccess: (attendance) =>
-      queryClient.setQueryData(TODAY_ATTENDANCE_KEY, attendance),
+    // hasil clock-in/out langsung jadi data "today", tanpa fetch ulang;
+    // rekap bulan ini & riwayat singkat (key ["attendances", "me", ...]) diambil ulang
+    onSuccess: (attendance) => {
+      queryClient.setQueryData(TODAY_ATTENDANCE_KEY, attendance);
+      queryClient.invalidateQueries({ queryKey: ["attendances", "me"] });
+    },
   });
 }

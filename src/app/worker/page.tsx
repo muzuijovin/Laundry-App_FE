@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+
+// /worker (tujuan setelah login staff) langsung ke absensi, karena worker wajib clock-in dulu sebelum memproses order
 export default function WorkerPage() {
-  return <div>WorkerPage</div>;
+  redirect("/worker/attendance");
 }

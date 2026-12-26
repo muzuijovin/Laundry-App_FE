@@ -1,18 +1,17 @@
 import { MdCheck } from "react-icons/md";
+import { TASK_STEPS } from "../constants/task-flow";
+import type { DriverTaskType } from "../types/driver.types";
 
-// urutan status order selama pickup (SCRUM-41)
-const STEPS = [
-  { status: "WAITING_FOR_PICKUP", label: "Order Taken" },
-  { status: "ON_THE_WAY_TO_OUTLET", label: "On the Way to Outlet" },
-  { status: "ARRIVED_AT_OUTLET", label: "Arrived at Outlet" },
-];
+type TaskStepperProps = { type: DriverTaskType; status: string };
 
-export default function PickupStepper({ status }: { status: string }) {
-  const currentIndex = STEPS.findIndex((step) => step.status === status);
+// progres tugas aktif, langkahnya beda antara pickup & delivery
+export default function TaskStepper({ type, status }: TaskStepperProps) {
+  const steps = TASK_STEPS[type];
+  const currentIndex = steps.findIndex((step) => step.status === status);
 
   return (
     <ol className="grid grid-cols-3 gap-2 rounded-box border border-line bg-white p-4 text-center text-xs shadow-sm">
-      {STEPS.map((step, index) => {
+      {steps.map((step, index) => {
         const isReached = index <= currentIndex;
         return (
           <li key={step.status} aria-current={index === currentIndex ? "step" : undefined} className="flex flex-col items-center gap-2">

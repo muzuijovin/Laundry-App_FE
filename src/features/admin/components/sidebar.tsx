@@ -70,9 +70,12 @@ export default function AdminSidebar({
                 data-tip="Bypass Request"
               >
                 <IoGitPullRequestOutline />
-                <span className="is-drawer-close:hidden line-clamp-1">
+                <a
+                  href="/admin/bypass-requests"
+                  className="is-drawer-close:hidden line-clamp-1"
+                >
                   Bypass Request
-                </span>
+                </a>
               </button>
             </li>
             <li>

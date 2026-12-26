@@ -41,7 +41,9 @@ export type DriverTasksQuery = {
   limit: number;
   type?: DriverTaskType;
   search?: string;
-  sortBy: "createdAt" | "scheduledPickupAt";
+  // jarak alamat customer ke outlet (orders.distance_km), bukan posisi driver sekarang
+  maxDistanceKm?: number;
+  sortBy: "createdAt" | "scheduledPickupAt" | "distanceKm";
   order: "asc" | "desc";
 };
 

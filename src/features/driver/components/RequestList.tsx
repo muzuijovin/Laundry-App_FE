@@ -5,18 +5,18 @@ import { useState } from "react";
 import { useDebounce } from "use-debounce";
 import Notice from "@/components/shared/Notice";
 import Pagination from "@/components/shared/Pagination";
-import ClockInNotice from "@/features/attendance/components/ClockInNotice";
 import { useTodayAttendance } from "@/features/attendance/hooks/useTodayAttendance";
 import { getAttendanceStatus, getErrorMessage } from "@/features/attendance/utils/attendance.util";
 import { useActiveOrder } from "../hooks/useActiveOrder";
 import { useDriverRequests } from "../hooks/useDriverRequests";
-import { useAcceptPickup } from "../hooks/usePickupActions";
-import ActiveOrderBanner from "./ActiveOrderBanner";
+import { useAcceptTask } from "../hooks/useTaskActions";
+import { DriverModeToggle, DriverStatusCard } from "./DriverStatusCard";
 import RequestCard from "./RequestCard";
 import RequestFilter, { type RequestFilterValues } from "./RequestFilter";
+import RequestTypeTabs from "./RequestTypeTabs";
 
 const PAGE_SIZE = 10;
-const INITIAL_FILTER: RequestFilterValues = { search: "", sortBy: "createdAt", order: "asc" };
+const INITIAL_FILTER: RequestFilterValues = { type: "PICKUP", search: "", sortBy: "createdAt", order: "asc" };
 
 // syarat boleh ambil order: kedua data sudah terbaca, sedang bertugas & tidak punya order aktif
 function useTakeEligibility() {
@@ -28,6 +28,18 @@ function useTakeEligibility() {
   return { activeTask: active.data, status, canTake, error: active.error ?? attendance.error };
 }
 
+// jumlah hasil + penanda daftar ikut diperbarui otomatis (refetch tiap 30 detik di useDriverRequests)
+function ResultSummary({ total }: { total: number }) {
+  return (
+    <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
+      <p>Showing <span className="font-semibold text-ink">{total}</span> {total === 1 ? "request" : "requests"} at your outlet</p>
+      <span className="flex items-center gap-1 font-semibold text-success-text">
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current motion-safe:animate-pulse" /> Live sync
+      </span>
+    </div>
+  );
+}
+
 // daftar request pickup/delivery di outlet driver (SCRUM-40)
 export default function RequestList() {
   const router = useRouter();
@@ -36,7 +48,7 @@ export default function RequestList() {
   const [search] = useDebounce(filter.search, 400);
   const { data, isPending, error, isFetching } = useDriverRequests({ ...filter, search, page, limit: PAGE_SIZE });
   const { activeTask, status, canTake, error: eligibilityError } = useTakeEligibility();
-  const accept = useAcceptPickup();
+  const accept = useAcceptTask();
   const shownError = accept.error ?? error ?? eligibilityError;
 
   const changeFilter = (patch: Partial<RequestFilterValues>) => {
@@ -47,13 +59,15 @@ export default function RequestList() {
 
   return (
     <div className="flex flex-col gap-4">
-      {activeTask && <ActiveOrderBanner orderNumber={activeTask.order.orderNumber} />}
-      {!activeTask && status && status !== "WORKING" && <ClockInNotice isDone={status === "DONE"} attendanceHref="/driver/attendance" />}
+      <DriverStatusCard status={status} />
+      <DriverModeToggle activeTask={activeTask} />
+      <RequestTypeTabs value={filter.type} onChange={(type) => changeFilter({ type })} />
       <RequestFilter value={filter} onChange={changeFilter} />
       {shownError && <Notice tone="error">{getErrorMessage(shownError)}</Notice>}
       {isPending && <span className="loading loading-spinner loading-md mx-auto text-primary" />}
-      {data?.tasks.length === 0 && <p className="rounded-box border border-line bg-white p-8 text-center text-sm text-ink-muted">No requests found.</p>}
-      {data && (
+      {data && <ResultSummary total={data.meta.totalDriverTasks} />}
+      {data?.tasks.length === 0 && <p className="rounded-box border border-line bg-white p-8 text-center text-sm text-ink-muted">No {filter.type === "PICKUP" ? "pickup" : "delivery"} requests {filter.maxDistanceKm ? `within ${filter.maxDistanceKm} km` : "right now"}.</p>}
+      {!!data?.tasks.length && (
         <>
           <ul className="grid gap-4 md:grid-cols-2">
             {data.tasks.map((task) => (
