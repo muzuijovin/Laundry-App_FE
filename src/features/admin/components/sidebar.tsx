@@ -5,6 +5,7 @@ import { TiDocumentAdd } from 'react-icons/ti';
 import { CgProfile } from 'react-icons/cg';
 import { GrDocumentPerformance } from 'react-icons/gr';
 import AdminNavbar from './navbar';
+import Link from 'next/link';
 
 export default function AdminSidebar({
   children,
@@ -43,73 +44,66 @@ export default function AdminSidebar({
           </div>
           <ul className="menu w-full grow">
             <li>
-              <button
+              <Link
+                href="/admin"
                 className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                 data-tip="Dashboard"
               >
                 <LuLayoutDashboard />
-                <a href="/admin" className="is-drawer-close:hidden">
-                  Dashboard
-                </a>
-              </button>
+                <span className="is-drawer-close:hidden">Dashboard</span>
+              </Link>
             </li>
             <li>
-              <button
+              <Link
+                href="/admin/orders"
                 className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                 data-tip="Pesanan"
               >
                 <RiOrderPlayFill />
-                <a href="/admin/orders" className="is-drawer-close:hidden">
-                  Pesanan
-                </a>
-              </button>
+                <span className="is-drawer-close:hidden">Pesanan</span>
+              </Link>
             </li>
             <li>
-              <button
+              <Link
+                href="/admin/bypass-requests"
                 className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                 data-tip="Bypass Request"
               >
                 <IoGitPullRequestOutline />
-                <a
-                  href="/admin/bypass-requests"
-                  className="is-drawer-close:hidden line-clamp-1"
-                >
+                <span className="is-drawer-close:hidden line-clamp-1">
                   Bypass Request
-                </a>
-              </button>
+                </span>
+              </Link>
             </li>
             <li>
-              <button
+              <Link
+                href="/admin/outlets"
                 className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                 data-tip="Outlet"
               >
                 <LuStore />
-                <a href="/admin/outlets" className="is-drawer-close:hidden">
-                  Outlet
-                </a>
-              </button>
+                <span className="is-drawer-close:hidden">Outlet</span>
+              </Link>
             </li>
             <li>
-              <button
+              <Link
+                href="/admin/employees"
                 className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                 data-tip="Karyawan"
               >
                 <RiGroupLine />
-                <a href="/admin/employees" className="is-drawer-close:hidden">
-                  Karyawan
-                </a>
-              </button>
+                <span className="is-drawer-close:hidden">Karyawan</span>
+              </Link>
             </li>
             <li>
-              <button
+              <Link
+                href="/admin/users"
                 className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                 data-tip="Pengguna"
               >
                 <CgProfile />
-                <a href="/admin/users" className="is-drawer-close:hidden">
-                  Pengguna
-                </a>
-              </button>
+                <span className="is-drawer-close:hidden">Pengguna</span>
+              </Link>
             </li>
             <li>
               <button
@@ -123,7 +117,8 @@ export default function AdminSidebar({
               </button>
             </li>
             <li>
-              <button
+              <Link
+                href="/admin/reports"
                 className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                 data-tip="Laporan Performa"
               >
@@ -131,7 +126,7 @@ export default function AdminSidebar({
                 <span className="is-drawer-close:hidden line-clamp-1">
                   Laporan Performa
                 </span>
-              </button>
+              </Link>
             </li>
           </ul>
         </div>
